@@ -23,6 +23,11 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   with no new pushes, and a Settings panel covers the destination, schedule,
   notifications, retention, autostart and close-to-tray (`M7-01`–`M7-06`).
 
+### Changed
+
+- Moved **Settings** into the title bar beside the account, and turned **Sign out**
+  into a dropdown opened from the profile.
+
 ---
 
 ## [0.1.0] — 2026-12-03

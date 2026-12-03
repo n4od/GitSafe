@@ -1,14 +1,38 @@
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/primitives/Button";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LogOut } from "lucide-react";
 import type { AuthSession } from "@/lib/bindings/AuthSession";
 import { signOut } from "@/lib/auth-commands";
+import { cn } from "@/lib/cn";
 import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/toasts";
 
 export function AccountMenu({ session }: { session: AuthSession }) {
   const setSnapshot = useAuthStore((store) => store.setSnapshot);
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: PointerEvent): void {
+      if (container.current && !container.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   function doSignOut(): void {
+    setOpen(false);
     void signOut()
       .then(setSnapshot)
       .catch((error: unknown) => {
@@ -21,19 +45,61 @@ export function AccountMenu({ session }: { session: AuthSession }) {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      {session.avatarUrl ? (
-        <img src={session.avatarUrl} alt="" className="size-6 rounded-full bg-overlay" />
-      ) : null}
-      <span className="max-w-32 truncate text-xs text-ink-soft">{session.login}</span>
-      <Button
-        variant="ghost"
-        size="sm"
-        leadingIcon={<LogOut className="size-3.5" />}
-        onClick={doSignOut}
+    <div ref={container} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
+        className="flex items-center gap-1.5 rounded-control px-1.5 py-1 text-xs text-ink-soft transition-colors hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        Sign out
-      </Button>
+        {session.avatarUrl ? (
+          <img
+            src={session.avatarUrl}
+            alt=""
+            className="size-6 rounded-full bg-overlay"
+          />
+        ) : null}
+        <span className="max-w-32 truncate">{session.login}</span>
+        <ChevronDown
+          className={cn("size-3.5 transition-transform", open && "rotate-180")}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-card border border-line bg-raised shadow-xl"
+        >
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
+            {session.avatarUrl ? (
+              <img
+                src={session.avatarUrl}
+                alt=""
+                className="size-8 rounded-full bg-overlay"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <div className="truncate text-xs font-medium text-ink">
+                {session.displayName || session.login}
+              </div>
+              <div className="truncate text-[11px] text-ink-muted">@{session.login}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={doSignOut}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-ink-soft transition-colors hover:bg-overlay hover:text-ink focus-visible:bg-overlay focus-visible:outline-none"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+            Sign out
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

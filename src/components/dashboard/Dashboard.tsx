@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { RefreshCw, Settings as SettingsIcon, UploadCloud } from "lucide-react";
+import { RefreshCw, UploadCloud } from "lucide-react";
 import { BackupHistoryDialog } from "@/components/dashboard/BackupHistoryDialog";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { RepositoryCard } from "@/components/dashboard/RepositoryCard";
 import { Button } from "@/components/primitives/Button";
 import { Card, CardBody } from "@/components/primitives/Card";
 import { Spinner } from "@/components/primitives/Spinner";
-import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { useRepos } from "@/hooks/useRepos";
 import { startAllBackups } from "@/lib/backup-commands";
@@ -20,7 +19,6 @@ export function Dashboard() {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<RepoScope>("all");
   const [historyRepo, setHistoryRepo] = useState<RepositoryView | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [backingAll, setBackingAll] = useState(false);
 
   // A finished backup changes the last-backup status; reload the cache.
@@ -60,17 +58,6 @@ export function Dashboard() {
         <h1 className="text-lg font-semibold tracking-tight text-ink">Repositories</h1>
         <span className="text-xs text-ink-muted">{repositories.length} cached</span>
         <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Settings"
-            leadingIcon={<SettingsIcon className="size-3.5" />}
-            onClick={() => {
-              setSettingsOpen(true);
-            }}
-          >
-            Settings
-          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -146,14 +133,6 @@ export function Dashboard() {
           repository={historyRepo}
           onClose={() => {
             setHistoryRepo(null);
-          }}
-        />
-      ) : null}
-
-      {settingsOpen ? (
-        <SettingsPanel
-          onClose={() => {
-            setSettingsOpen(false);
           }}
         />
       ) : null}

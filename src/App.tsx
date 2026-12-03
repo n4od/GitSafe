@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Settings as SettingsIcon } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Button } from "@/components/primitives/Button";
 import { Toaster } from "@/components/primitives/Toast";
+import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { AccountMenu } from "@/components/shell/AccountMenu";
 import { StatusBar } from "@/components/shell/StatusBar";
 import { TitleBar } from "@/components/shell/TitleBar";
@@ -21,6 +23,7 @@ import { useSession } from "@/stores/auth";
  */
 export default function App() {
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const route = useRoute();
   const session = useSession();
   const gallery = import.meta.env.DEV && route.name === "kitchen-sink";
@@ -59,7 +62,23 @@ export default function App() {
                   {gallery ? "Back" : "Gallery"}
                 </Button>
               ) : null}
-              {session ? <AccountMenu session={session} /> : null}
+              {session ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Settings"
+                    title="Settings"
+                    leadingIcon={<SettingsIcon className="size-3.5" />}
+                    onClick={() => {
+                      setSettingsOpen(true);
+                    }}
+                  >
+                    Settings
+                  </Button>
+                  <AccountMenu session={session} />
+                </>
+              ) : null}
             </>
           }
         />
@@ -78,6 +97,13 @@ export default function App() {
           meta={info ? `GitSafe ${info.app_version} · ${info.os}/${info.arch}` : ""}
         />
         <Toaster />
+        {settingsOpen ? (
+          <SettingsPanel
+            onClose={() => {
+              setSettingsOpen(false);
+            }}
+          />
+        ) : null}
       </div>
     </ErrorBoundary>
   );
