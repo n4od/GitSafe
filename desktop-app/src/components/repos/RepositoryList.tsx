@@ -4,6 +4,10 @@ import { Button } from "@/components/primitives/Button";
 import { Card, CardBody, CardHeader } from "@/components/primitives/Card";
 import { Spinner } from "@/components/primitives/Spinner";
 import { useRepos } from "@/hooks/useRepos";
+import { startBackup } from "@/lib/backup-commands";
+import type { RepositoryView } from "@/lib/bindings/RepositoryView";
+import { useBackupStore } from "@/stores/backups";
+import { toast } from "@/stores/toasts";
 
 /** A compact cache view. The full dashboard grid arrives in M6. */
 export function RepositoryList() {
@@ -41,28 +45,51 @@ export function RepositoryList() {
         ) : (
           <ul className="divide-y divide-line">
             {repositories.map((repository) => (
-              <li
-                key={repository.githubId}
-                className="flex items-center gap-2 py-2 text-xs"
-              >
-                <span className="truncate font-medium text-ink">
-                  {repository.fullName}
-                </span>
-                {repository.private ? (
-                  <Badge tone="warning">private</Badge>
-                ) : (
-                  <Badge tone="neutral">public</Badge>
-                )}
-                {repository.archived ? <Badge tone="neutral">archived</Badge> : null}
-                <span className="ml-auto whitespace-nowrap text-ink-muted">
-                  {formatSize(repository.sizeKb)}
-                </span>
-              </li>
+              <RepositoryRow key={repository.githubId} repository={repository} />
             ))}
           </ul>
         )}
       </CardBody>
     </Card>
+  );
+}
+
+function RepositoryRow({ repository }: { repository: RepositoryView }) {
+  const phase = useBackupStore((store) => store.phases[repository.githubId]);
+
+  function backUp(): void {
+    void startBackup(repository.githubId).catch((error: unknown) => {
+      toast(
+        "error",
+        "Could not start the backup",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+    });
+  }
+
+  return (
+    <li className="flex items-center gap-2 py-2 text-xs">
+      <span className="truncate font-medium text-ink">{repository.fullName}</span>
+      {repository.private ? (
+        <Badge tone="warning">private</Badge>
+      ) : (
+        <Badge tone="neutral">public</Badge>
+      )}
+      {repository.archived ? <Badge tone="neutral">archived</Badge> : null}
+      <span className="ml-auto whitespace-nowrap text-ink-muted">
+        {formatSize(repository.sizeKb)}
+      </span>
+      {phase ? (
+        <span className="flex w-24 items-center justify-end gap-1.5 text-[11px] text-ink-muted">
+          <Spinner className="size-3.5" />
+          {phase}
+        </span>
+      ) : (
+        <Button variant="secondary" size="sm" onClick={backUp}>
+          Back up
+        </Button>
+      )}
+    </li>
   );
 }
 

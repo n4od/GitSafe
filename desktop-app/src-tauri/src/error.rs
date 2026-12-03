@@ -74,6 +74,12 @@ pub enum AppError {
     #[error("git is unavailable or too old: {0}")]
     Git(String),
 
+    #[error("a backup for repository {github_id} is already running")]
+    AlreadyRunning { github_id: i64 },
+
+    #[error("the operation was cancelled")]
+    Cancelled,
+
     #[error("database error")]
     Db {
         #[source]
@@ -116,6 +122,8 @@ impl AppError {
             Self::SamlSsoRequired => "saml_sso",
             Self::EmptyRepository => "empty_repository",
             Self::Git(_) => "git",
+            Self::AlreadyRunning { .. } => "already_running",
+            Self::Cancelled => "cancelled",
             Self::Db { .. } => "db",
             Self::Config(_) => "config",
             Self::UpdateInstall { .. } => "update_install",

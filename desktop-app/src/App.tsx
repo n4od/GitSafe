@@ -6,6 +6,7 @@ import { AccountMenu } from "@/components/shell/AccountMenu";
 import { StatusBar } from "@/components/shell/StatusBar";
 import { TitleBar } from "@/components/shell/TitleBar";
 import { useAuthBridge } from "@/hooks/useAuthBridge";
+import { useBackupBridge } from "@/hooks/useBackupBridge";
 import type { SystemInfo } from "@/lib/bindings/SystemInfo";
 import { call } from "@/lib/ipc";
 import { navigate, useRoute } from "@/lib/router";
@@ -25,6 +26,7 @@ export default function App() {
   const gallery = import.meta.env.DEV && route.name === "kitchen-sink";
 
   useAuthBridge();
+  useBackupBridge();
 
   useEffect(() => {
     let cancelled = false;

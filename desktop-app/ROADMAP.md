@@ -122,23 +122,25 @@ out.
 
 ---
 
-## M5 — Backup engine · L
+## M5 — Backup engine · L — **complete**
 
 **Goal:** produce a correct, restorable bundle without leaking the token.
 
-- [ ] `M5-01` Validate `git` on PATH and version ≥ 2.31
-- [ ] `M5-02` Per-job temp dir; `git clone --mirror` with the token via `http.extraheader` environment config (never argv or URLs)
-- [ ] `M5-03` `git bundle create <path> --all`; detect/record "refusing to create empty bundle"
-- [ ] `M5-04` Name bundles `<owner>__<repo>_<timestamp>.bundle`; sanitize segments
-- [ ] `M5-05` SHA-256 of the finished bundle; size; commit count
-- [ ] `M5-06` Atomic move into the destination folder (temp file + rename)
-- [ ] `M5-07` Cancellation via process kill; cleanup of temp dirs
-- [ ] `M5-08` One backup at a time per repository; bounded global concurrency
-- [ ] `M5-09` Progress events (bytes/phase) and error redaction
-- [ ] `M5-10` Skip unchanged repositories (compare `pushed_at` / last hash)
+- [x] `M5-01` Validate `git` on PATH and version ≥ 2.31
+- [x] `M5-02` Per-job temp dir; `git clone --mirror` with the token via `http.extraheader` environment config (never argv or URLs)
+- [x] `M5-03` `git bundle create <path> --all`; detect and record "refusing to create empty bundle"
+- [x] `M5-04` Name bundles `<owner>__<repo>_<timestamp>.bundle`; sanitize segments
+- [x] `M5-05` SHA-256 of the finished bundle; size; commit count
+- [x] `M5-06` Atomic move into the destination folder (rename, copy fallback across volumes)
+- [x] `M5-07` Cancellation via process kill; temp dirs clean themselves up
+- [x] `M5-08` One backup at a time per repository; a two-slot global concurrency cap
+- [x] `M5-09` Progress phase events (`cloning`, `bundling`, `hashing`, `moving`) and redacted errors; byte-level upload progress arrives with Drive in M8
+- [x] `M5-10` Skip unchanged repositories (compare `pushed_at` with the last successful backup)
 
-**Exit:** backing up a private repository produces a bundle that `git clone`
-can restore; the token never appears in argv, logs, or the destination.
+**Exit:** the engine produces a restorable bundle from a real mirror (integration
+tests) and detects an empty repository. A live private-repository backup from the
+running app remains a manual check. The token never appears in argv or as a raw
+environment value.
 
 ---
 

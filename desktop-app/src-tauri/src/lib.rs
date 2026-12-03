@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod auth;
+pub mod backup;
 pub mod commands;
 pub mod db;
 pub mod error;
@@ -33,6 +34,8 @@ pub fn run() {
             commands::auth::auth_cancel,
             commands::auth::auth_sign_out,
             commands::auth::auth_refresh,
+            commands::backup::backup_cancel,
+            commands::backup::backup_start,
             commands::repos::repos_available,
             commands::repos::repos_list,
             commands::system::system_info,
@@ -82,6 +85,16 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     // The GitHub client owns the HTTP connection, ETag cache and rate budget.
     app.manage(github::GitHubClient::new()?);
+
+    // Backups shell out to git; a missing or old git is reported at startup and
+    // again with a clear error when a backup is attempted.
+    match backup::git::check() {
+        Ok(availability) => tracing::info!(git = %availability.version, "git is available"),
+        Err(error) => {
+            tracing::warn!(%error, "git is unavailable; backups will fail until it is installed");
+        }
+    }
+    app.manage(Arc::new(backup::BackupManager::new()));
 
     tracing::info!(
         version = env!("CARGO_PKG_VERSION"),

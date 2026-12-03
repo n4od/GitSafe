@@ -38,6 +38,10 @@ keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sy
 tokio-util = { version = "0.7.20", features = ["rt"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
 
+base64 = "0.23"
+sha2 = "0.10"
+tempfile = "3"
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
@@ -56,6 +60,3 @@ missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 # Tauri command handlers take AppHandle and State by value; the macro requires it.
 needless_pass_by_value = "allow"
-
-[dev-dependencies]
-tempfile = "3"

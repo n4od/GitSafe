@@ -51,6 +51,15 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   distinguishes 401 (re-auth), primary and secondary rate limits, SAML SSO, and
   404 (`M4-01`–`M4-06`). `repos_list` reads the cache and `repos_available`
   fetches, upserts and returns; the signed-in screen lists the repositories.
+- **M5 backup engine.** `git clone --mirror` + `git bundle --all` into a
+  per-job temp dir, with the token passed only through git's `http.extraheader`
+  environment config. Bundle names include the owner, a timestamp and sanitised
+  segments; the finished bundle is SHA-256 hashed, sized and moved atomically
+  into the destination. Cancellation kills the child, per-repository single-flight
+  plus a two-slot global cap keep jobs sane, and a repository with no pushes
+  since its last successful backup is skipped (`M5-01`–`M5-10`). The signed-in
+  screen gained per-repository **Back up** buttons with live phase events and
+  completion toasts.
 
 ### Notes
 

@@ -17,27 +17,30 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 | Claim                                          | Status | Evidence                                                                                                                                          |
 | ---------------------------------------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                                                |
-| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 36 passed; 0 failed`                                                                                                            |
+| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 50 passed; 0 failed`                                                                                                            |
 | `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                                                     |
 | `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 19 passed (8 files)                                                                                          |
 | The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                                                   |
 | Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                                                       |
 | Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                                                   |
 | The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                                                     |
-| Frontend build and bundle budget               |   ✅   | 87.0 kB gzipped JS, under the 300 kB budget                                                                                                       |
+| Frontend build and bundle budget               |   ✅   | 87.4 kB gzipped JS, under the 300 kB budget                                                                                                       |
 | GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app                                 |
 | Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                                                           |
 | A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                                                     |
 | Local database persists state                  |   ✅   | 6 database tests: migrations idempotent, repo round-trip + cascade, backup lifecycle, settings, retention                                         |
 | GitHub repository discovery works              |   🟡   | Client tests cover pagination links, ETag cache, rate budget and every error mapping; not yet exercised against the live API from the running app |
+| The backup engine produces a restorable bundle |   ✅   | Integration tests bundle a real local mirror and detect an empty repository                                                                       |
+| The token reaches git only through a header    |   ✅   | Unit test asserts the raw token is absent from git's environment; it is base64 inside `http.extraheader`                                          |
+| A live private-repository backup               |   🟡   | Not yet run from the running app; the git mechanics are covered locally                                                                           |
 | CI is green on Windows, macOS and Linux        |   ⬜   | Pending the first push of `desktop-ci.yml`                                                                                                        |
 
 ### Detail
 
-- `cargo test --all-targets` ran 36 tests, including the ts-rs export tests that
-  regenerate the checked-in bindings, six database tests, and the GitHub client
-  tests (pagination links, ETag cache, rate budget, error mapping).
-- `npm run test` ran 19 tests across 8 files; `npm run build` produced 87.0 kB
+- `cargo test --all-targets` ran 50 tests, including the ts-rs export tests, six
+  database tests, the GitHub client tests, and two backup integration tests that
+  create a real repository, mirror it and bundle it.
+- `npm run test` ran 19 tests across 8 files; `npm run build` produced 87.4 kB
   gzipped JS.
 - The device flow was smoke-tested directly against the real OAuth App client
   id: `POST https://github.com/login/device/code` returned a `user_code`,
@@ -51,6 +54,9 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 
 ## What is unproven, on purpose
 
+- **A live private-repository backup has not been run from the app.** The git
+  mechanics are covered by local integration tests; the network clone, the UI
+  progress and the destination folder still need one real run.
 - **Repository discovery has not been run against the live API from the app.**
   The client logic is unit-tested; a Refresh in the running app is the next
   end-to-end check.
@@ -60,7 +66,6 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
   the pending poll are smoke-tested, but nothing in the repo completes GitHub's
   approval page.
 - **No releases exist yet.** Nothing has been packaged or installed.
-- **No backups have been taken.** The backup engine (M5) is not built.
 
 ## How to verify locally
 
