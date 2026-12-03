@@ -70,21 +70,23 @@ tests. A human visual/a11y review of the rendered window is still pending.
 
 ---
 
-## M2 — Authentication · L
+## M2 — Authentication · L — **complete for an OAuth App**
 
 **Goal:** real "Sign in with GitHub", tokens only in the OS keychain.
 
-- [ ] `M2-01` README: registering an OAuth App with device flow enabled
-- [ ] `M2-02` `device_flow.rs` state machine: `SignedOut → RequestingCode → AwaitingUser → Polling → Authorized | Denied | Expired | Failed`, cancellable
-- [ ] `M2-03` `slow_down` handling (+5s cumulative), `authorization_pending` continues, every terminal code maps to a distinct `AppError`
-- [ ] `M2-04` `opener` launches the verification URI; UI shows the code with copy + countdown
-- [ ] `M2-05` Keychain token store + session-only fallback; probe at startup
-- [ ] `M2-06` Token records the client id that minted it; a mismatch discards it
-- [ ] `M2-07` Config resolves runtime-first, compile-time second for client id and scopes
-- [ ] `M2-08` `AuthPanel` signed-in/out states, `DeviceCodeCard`, sign out
+- [x] `M2-01` README: registering an OAuth App with device flow enabled
+- [x] `M2-02` `device_flow.rs` state machine: `SignedOut → RequestingCode → AwaitingUser → Polling → Authorized | Denied | Expired | Failed`, cancellable
+- [x] `M2-03` `slow_down` handling (+5s cumulative), `authorization_pending` continues, every terminal code maps to a distinct `AppError`
+- [x] `M2-04` `opener` launches the verification URI; UI shows the code with copy + countdown
+- [x] `M2-05` Keychain token store + session-only fallback; probe at startup
+- [x] `M2-06` Token records the client id that minted it; a mismatch discards it
+- [x] `M2-07` Config resolves runtime-first, compile-time second for client id and scopes
+- [x] `M2-08` `AuthPanel` signed-in/out states, `DeviceCodeCard`, sign out
 
 **Exit:** a packaged build signs in with no client secret; a revoked token is
-detected and the user is asked to re-authorize.
+detected and the user is asked to re-authorize. Note: OAuth App tokens do not
+expire, so there is no refresh path (a GitHub App with expiring tokens would
+need one in a later milestone).
 
 ---
 

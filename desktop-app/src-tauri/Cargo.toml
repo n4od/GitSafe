@@ -33,6 +33,10 @@ regex = "1"
 
 ts-rs = { version = "12.0.1", features = ["chrono-impl"] }
 
+reqwest = { version = "0.13.5", features = ["json", "gzip", "form"] }
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+tokio-util = { version = "0.7.20", features = ["rt"] }
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
@@ -49,6 +53,8 @@ module_name_repetitions = "allow"
 must_use_candidate = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
+# Tauri command handlers take AppHandle and State by value; the macro requires it.
+needless_pass_by_value = "allow"
 
 [dev-dependencies]
 tempfile = "3"

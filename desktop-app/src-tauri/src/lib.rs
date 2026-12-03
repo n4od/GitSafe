@@ -7,20 +7,33 @@
 
 #![forbid(unsafe_code)]
 
+pub mod auth;
 pub mod commands;
 pub mod error;
+pub mod github;
 pub mod logging;
 pub mod redact;
 pub mod state;
 
+use std::sync::Arc;
+
 use tauri::Manager;
+
+use crate::auth::TokenStore;
 
 /// Starts the desktop application and blocks until the window closes.
 pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(bootstrap)
-        .invoke_handler(tauri::generate_handler![commands::system::system_info])
+        .invoke_handler(tauri::generate_handler![
+            commands::auth::auth_get_snapshot,
+            commands::auth::auth_start,
+            commands::auth::auth_cancel,
+            commands::auth::auth_sign_out,
+            commands::auth::auth_refresh,
+            commands::system::system_info,
+        ])
         .run(tauri::generate_context!());
 
     if let Err(error) = result {
@@ -33,12 +46,35 @@ pub fn run() {
 /// Wires the process together and shows the window.
 fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     logging::init(app.handle())?;
+
+    // Token custody: the OS keychain, or session-only memory when it is not
+    // available. Nothing is ever written to disk in the fallback.
+    let keyring = auth::KeyringStore::new();
+    let token_store: Arc<dyn auth::TokenStore> = match keyring.probe() {
+        Ok(()) => Arc::new(keyring),
+        Err(error) => {
+            tracing::warn!(
+                %error,
+                "the OS keychain is unavailable; sign-in will not persist beyond this session"
+            );
+            Arc::new(auth::MemoryStore::new())
+        }
+    };
+
+    if auth::configured_client_id().is_none() {
+        tracing::warn!("GITSAFE_GITHUB_CLIENT_ID is not set; GitHub sign-in is disabled");
+    }
+
+    let auth_service = Arc::new(auth::AuthService::new(token_store));
+    app.manage(Arc::clone(&auth_service));
     app.manage(state::AppState::new());
 
     tracing::info!(
         version = env!("CARGO_PKG_VERSION"),
         target_os = std::env::consts::OS,
         target_arch = std::env::consts::ARCH,
+        client_id_configured = auth::configured_client_id().is_some(),
+        scopes = %auth::configured_scopes().join(" "),
         "gitsafe starting"
     );
 
@@ -46,6 +82,13 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         window.show()?;
         window.set_focus()?;
     }
+
+    // Restore a stored sign-in without blocking first paint. The window asks
+    // for the snapshot on mount, so it cannot miss the result.
+    let handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move {
+        auth_service.refresh(&handle).await;
+    });
 
     Ok(())
 }

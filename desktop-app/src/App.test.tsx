@@ -8,11 +8,27 @@ vi.mock("@/lib/ipc", () => ({
   ),
 }));
 
+vi.mock("@/lib/auth-commands", () => ({
+  getAuthSnapshot: () =>
+    Promise.resolve({ configured: true, state: { phase: "signedOut" } }),
+  startSignIn: vi.fn(),
+  cancelSignIn: vi.fn(),
+  signOut: vi.fn(),
+  refreshSession: vi.fn(),
+  openVerificationUri: vi.fn(),
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(() => Promise.resolve(() => {})),
+}));
+
 describe("App", () => {
-  it("renders the foundation shell and the build info from the core", async () => {
+  it("renders the shell and the sign-in panel", async () => {
     render(<App />);
 
     expect(screen.getByText("GitSafe Desktop")).toBeInTheDocument();
-    expect(await screen.findByText("0.1.0")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /sign in with github/i }),
+    ).toBeInTheDocument();
   });
 });

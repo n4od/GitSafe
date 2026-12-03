@@ -123,8 +123,10 @@ $env:GITSAFE_GITHUB_SCOPES = "repo"
 scope for private repositories, so `repo` is the minimum; GitSafe only ever
 reads and clones.
 
-> Sign-in is implemented in milestone **M2**. Until then, the app shows the
-> foundation shell.
+> The token is stored in the OS keychain and validated at startup. Revoking the
+> app on GitHub signs you out on the next launch. A packaged build reads the
+> client id baked in at compile time (the repository variable
+> `GITSAFE_GITHUB_CLIENT_ID`), so end users never set anything.
 
 ## Security
 

@@ -3,5 +3,11 @@
   "identifier": "default",
   "description": "Baseline capability for the main window. Deliberately minimal: no shell, fs or http permissions.",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:allow-open-url"]
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://github.com/*" }]
+    }
+  ]
 }

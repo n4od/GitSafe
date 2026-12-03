@@ -34,6 +34,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   canonical backup-status vocabulary with mapping tests (`M1-02`, `M1-03`,
   `M1-05`). A dev-only `/kitchen-sink` route renders every primitive in every
   state (`M1-06`).
+- **M2 GitHub sign-in.** OAuth device flow with no client secret: the app
+  requests a code, the UI shows it with a copy button and countdown, and the
+  token is stored only in the OS keychain (with a session-only fallback). The
+  token records the client id that minted it, so repointing the app discards it,
+  and it is re-validated at startup (`M2-02`–`M2-07`). `AuthPanel`,
+  `DeviceCodeCard` and sign-out complete the surface (`M2-08`).
 
 ### Notes
 
