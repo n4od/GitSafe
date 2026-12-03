@@ -5,9 +5,16 @@
  * `text-ink`, `border-line`, ...) AND emits the variables on `:root`, which
  * lets hand-written CSS reference them without duplicating hex values.
  *
- * The palette is the "Modern" identity: a cool light UI with a coral accent and
- * a single dark panel reserved for the archive card.
+ * Two themes share these names. The values below are the light identity: a
+ * cool light UI with a coral accent and a single dark panel reserved for the
+ * archive card. `:root[data-theme="dark"]` overrides the colour values further
+ * down — dark surfaces get their depth from lighter raised surfaces and
+ * hairline borders rather than shadows.
  */
+
+/* `dark:` utilities follow the data-theme attribute the theme store sets. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Surfaces */
   --color-surface: #f6f7f9;
@@ -80,5 +87,59 @@
   --st-running: var(--color-live);
   --st-neutral: var(--color-idle);
 
+  /* Repository monogram tints, per theme. */
+  --tint-1-bg: #ffede8;
+  --tint-1-fg: #e8431f;
+  --tint-2-bg: #e7f7f0;
+  --tint-2-fg: #0e8f66;
+  --tint-3-bg: #efedfe;
+  --tint-3-fg: #5b4be0;
+  --tint-4-bg: #fff4e0;
+  --tint-4-fg: #b87700;
+
   color-scheme: light;
+}
+
+/*
+ * Dark theme. Same token names, new values.
+ *
+ * This selector is deliberately unlayered: it outranks Tailwind's `@layer
+ * theme` variables, so every `var(--color-*)` utility and alias re-resolves
+ * without touching component markup.
+ */
+:root[data-theme="dark"] {
+  --color-surface: #101217;
+  --color-raised: #181b22;
+  --color-overlay: #232833;
+  --color-line: #242835;
+  --color-line-strong: #343a4a;
+  --color-chrome: #14171d;
+
+  --color-ink: #eceef3;
+  --color-ink-soft: #a6acba;
+  --color-ink-muted: #767d8c;
+
+  --color-accent: #ff5c3d;
+  --color-field: #232833;
+
+  --color-ok: #35d39a;
+  --color-bad: #ff6b70;
+  --color-warn: #f2ae4b;
+  --color-live: #f2ae4b;
+  --color-idle: #7c8494;
+
+  /* Elevated focal card, deliberately lighter than the canvas. */
+  --color-panel: #1c212b;
+  --color-panel-2: #2a3140;
+
+  --tint-1-bg: #3a2019;
+  --tint-1-fg: #ff8f77;
+  --tint-2-bg: #12302a;
+  --tint-2-fg: #4fd6a4;
+  --tint-3-bg: #211f3d;
+  --tint-3-fg: #a99cff;
+  --tint-4-bg: #33270f;
+  --tint-4-fg: #f0bb5a;
+
+  color-scheme: dark;
 }

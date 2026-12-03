@@ -21,7 +21,6 @@
         "minHeight": 520,
         "resizable": true,
         "visible": false,
-        "theme": "Light",
         "backgroundColor": "#F6F7F9",
         "dragDropEnabled": false
       }

@@ -9,9 +9,9 @@ const VARIANTS: Record<Variant, string> = {
   primary:
     "bg-accent text-white shadow-[0_8px_18px_-8px_rgba(255,77,46,0.65)] hover:brightness-[1.06] active:brightness-95",
   secondary:
-    "border border-line-strong bg-raised text-ink shadow-[0_1px_2px_rgba(20,22,26,0.04)] hover:bg-overlay active:bg-raised",
+    "border border-line-strong bg-raised text-ink shadow-[0_1px_2px_rgba(20,22,26,0.04)] hover:bg-overlay active:bg-raised dark:shadow-none",
   ghost: "text-ink-soft hover:bg-overlay hover:text-ink active:bg-overlay",
-  danger: "bg-bad text-white hover:brightness-[1.06] active:brightness-95",
+  danger: "bg-bad text-surface hover:brightness-[1.06] active:brightness-95",
 };
 
 const SIZES: Record<Size, string> = {

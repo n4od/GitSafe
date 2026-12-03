@@ -20,12 +20,12 @@ const PHASE_PROGRESS: Record<string, number> = {
 
 /** Tints for the repository monogram, chosen deterministically from the id. */
 const TINTS = [
-  { bg: "#ffede8", fg: "#e8431f" },
-  { bg: "#e7f7f0", fg: "#0e8f66" },
-  { bg: "#efedfe", fg: "#5b4be0" },
-  { bg: "#fff4e0", fg: "#b87700" },
+  { bg: "var(--tint-1-bg)", fg: "var(--tint-1-fg)" },
+  { bg: "var(--tint-2-bg)", fg: "var(--tint-2-fg)" },
+  { bg: "var(--tint-3-bg)", fg: "var(--tint-3-fg)" },
+  { bg: "var(--tint-4-bg)", fg: "var(--tint-4-fg)" },
 ];
-const FALLBACK_TINT = { bg: "#ffede8", fg: "#e8431f" };
+const FALLBACK_TINT = { bg: "var(--tint-1-bg)", fg: "var(--tint-1-fg)" };
 
 function monogram(fullName: string): string {
   const name = fullName.split("/").pop() ?? fullName;
@@ -57,7 +57,7 @@ export function RepositoryCard({ repository, onHistory }: RepositoryCardProps) {
   }
 
   return (
-    <Card className="border-0 p-[18px] shadow-[0_2px_10px_-4px_rgba(20,22,26,0.12)] transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(20,22,26,0.22)]">
+    <Card className="border-0 p-[18px] shadow-[0_2px_10px_-4px_rgba(20,22,26,0.12)] transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(20,22,26,0.22)] dark:border dark:border-line dark:shadow-none dark:hover:border-line-strong">
       <div className="flex items-center gap-3">
         <div
           className="grid size-9 shrink-0 place-items-center rounded-[11px] font-mono text-[12px] font-semibold"

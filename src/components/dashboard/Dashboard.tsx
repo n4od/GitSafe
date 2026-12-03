@@ -214,9 +214,9 @@ function ArchiveCard({
   const percent = total > 0 ? Math.round((backedUp / total) * 100) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-card bg-panel p-5 text-white shadow-[0_20px_40px_-24px_rgba(20,22,26,0.6)]">
+    <div className="relative overflow-hidden rounded-card border border-white/10 bg-panel p-5 text-white shadow-[0_20px_40px_-24px_rgba(20,22,26,0.6)] dark:shadow-none">
       <div
-        className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full bg-accent/50 blur-3xl"
+        className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full bg-accent/50 blur-3xl dark:bg-accent/35"
         aria-hidden="true"
       />
       <div className="relative">

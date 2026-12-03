@@ -6,6 +6,7 @@ import { Toaster } from "@/components/primitives/Toast";
 import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { AccountMenu } from "@/components/shell/AccountMenu";
 import { StatusBar } from "@/components/shell/StatusBar";
+import { ThemeMenu } from "@/components/shell/ThemeMenu";
 import { TitleBar } from "@/components/shell/TitleBar";
 import { useAuthBridge } from "@/hooks/useAuthBridge";
 import { useBackupBridge } from "@/hooks/useBackupBridge";
@@ -62,6 +63,7 @@ export default function App() {
                   {gallery ? "Back" : "Gallery"}
                 </Button>
               ) : null}
+              <ThemeMenu />
               {session ? (
                 <>
                   <Button

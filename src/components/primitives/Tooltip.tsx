@@ -35,7 +35,7 @@ export function Tooltip({ label, children, side = "top", className }: TooltipPro
           role="tooltip"
           className={cn(
             "pointer-events-none absolute left-1/2 z-50 -translate-x-1/2 whitespace-nowrap",
-            "rounded-control bg-ink px-2 py-1 text-[11px] font-medium text-white shadow-lg",
+            "rounded-control bg-ink px-2 py-1 text-[11px] font-medium text-surface shadow-lg",
             side === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5",
           )}
         >

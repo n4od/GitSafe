@@ -1,6 +1,6 @@
-import { ShieldCheck } from "lucide-react";
 import { AuthPanel } from "@/components/auth/AuthPanel";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import { GitSafeMark } from "@/components/shell/GitSafeMark";
 import { useSession } from "@/stores/auth";
 
 /** Landing route: sign-in while signed out, the dashboard once signed in. */
@@ -14,7 +14,7 @@ export function Home() {
           <div className="flex w-full max-w-md flex-col items-center gap-6">
             <div className="flex flex-col items-center gap-3 text-center">
               <div className="grid size-14 place-items-center rounded-[18px] bg-accent text-white shadow-[0_12px_26px_-12px_rgba(255,77,46,0.7)]">
-                <ShieldCheck className="size-7" aria-hidden="true" />
+                <GitSafeMark className="size-14" />
               </div>
               <div>
                 <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-ink">

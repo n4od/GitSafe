@@ -33,13 +33,16 @@ export function FilterBar({ query, scope, counts, onQuery, onScope }: FilterBarP
               "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
               active
-                ? "border-ink bg-ink text-white"
+                ? "border-ink bg-ink text-surface"
                 : "border-line bg-raised text-ink-soft hover:bg-overlay hover:text-ink",
             )}
           >
             {LABELS[item]}
             <span
-              className={cn("tabular-nums", active ? "text-white/70" : "text-ink-muted")}
+              className={cn(
+                "tabular-nums",
+                active ? "text-surface/70" : "text-ink-muted",
+              )}
             >
               {counts[item]}
             </span>

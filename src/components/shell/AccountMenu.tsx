@@ -63,7 +63,7 @@ export function AccountMenu({ session }: { session: AuthSession }) {
             className="size-8 rounded-full bg-overlay"
           />
         ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-ink text-[13px] font-bold text-white">
+          <span className="grid size-8 place-items-center rounded-full bg-ink text-[13px] font-bold text-surface">
             {session.login.charAt(0).toUpperCase()}
           </span>
         )}

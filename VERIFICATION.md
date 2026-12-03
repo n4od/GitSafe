@@ -19,12 +19,13 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 | A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                 |
 | `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 61 passed; 0 failed`                                                                             |
 | `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                      |
-| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 22 passed (8 files)                                                           |
+| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 28 passed (10 files)                                                          |
 | The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                    |
 | Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                        |
 | Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                    |
 | The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                      |
-| Frontend build and bundle budget               |   ✅   | 90.2 kB gzipped JS, under the 300 kB budget                                                                        |
+| Frontend build and bundle budget               |   ✅   | 95.2 kB gzipped main JS (+3.2 kB lazy window chunk), under the 300 kB budget                                       |
+| Dark theme matches the light identity          |   🟡   | Both themes rendered from the real app to static screenshots; `resolveTheme` unit-tested; toggle not clicked live  |
 | GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app  |
 | Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                            |
 | A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                      |
@@ -49,8 +50,8 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
   six database tests, the GitHub client tests, two backup integration tests that
   create a real repository and bundle it, and the settings / quiet-hours /
   scheduler tests.
-- `npm run test` ran 22 tests across 8 files; `npm run build` produced 90.2 kB
-  gzipped JS.
+- `npm run test` ran 28 tests across 10 files; `npm run build` produced 95.2 kB
+  gzipped JS plus a 3.2 kB lazy chunk for the window-theme bridge.
 - The device flow was smoke-tested directly against the real OAuth App client
   id: `POST https://github.com/login/device/code` returned a `user_code`,
   `verification_uri`, `expires_in` 899 and `interval` 5; polling before approval
