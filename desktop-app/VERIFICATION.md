@@ -14,29 +14,30 @@ An empty table below is not an oversight — it is the current, honest state.
 
 Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 
-| Claim                                          | Status | Evidence                                                                                                          |
-| ---------------------------------------------- | :----: | ----------------------------------------------------------------------------------------------------------------- |
-| A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                |
-| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 26 passed; 0 failed`                                                                            |
-| `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                     |
-| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 18 passed (7 files)                                                          |
-| The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                   |
-| Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                       |
-| Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                   |
-| The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                     |
-| Frontend build and bundle budget               |   ✅   | 86.4 kB gzipped JS, under the 300 kB budget                                                                       |
-| GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app |
-| Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                           |
-| A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                     |
-| Local database persists state                  |   ✅   | 6 database tests: migrations idempotent, repo round-trip + cascade, backup lifecycle, settings, retention         |
-| CI is green on Windows, macOS and Linux        |   ⬜   | Pending the first push of `desktop-ci.yml`                                                                        |
+| Claim                                          | Status | Evidence                                                                                                                                          |
+| ---------------------------------------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                                                |
+| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 36 passed; 0 failed`                                                                                                            |
+| `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                                                     |
+| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 19 passed (8 files)                                                                                          |
+| The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                                                   |
+| Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                                                       |
+| Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                                                   |
+| The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                                                     |
+| Frontend build and bundle budget               |   ✅   | 87.0 kB gzipped JS, under the 300 kB budget                                                                                                       |
+| GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app                                 |
+| Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                                                           |
+| A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                                                     |
+| Local database persists state                  |   ✅   | 6 database tests: migrations idempotent, repo round-trip + cascade, backup lifecycle, settings, retention                                         |
+| GitHub repository discovery works              |   🟡   | Client tests cover pagination links, ETag cache, rate budget and every error mapping; not yet exercised against the live API from the running app |
+| CI is green on Windows, macOS and Linux        |   ⬜   | Pending the first push of `desktop-ci.yml`                                                                                                        |
 
 ### Detail
 
-- `cargo test --all-targets` ran 26 tests, including the ts-rs export tests that
-  regenerate `src/lib/bindings/{SystemInfo,AuthState,AuthSession,AuthSnapshot}.ts`
-  and six database tests.
-- `npm run test` ran 18 tests across 7 files; `npm run build` produced 86.4 kB
+- `cargo test --all-targets` ran 36 tests, including the ts-rs export tests that
+  regenerate the checked-in bindings, six database tests, and the GitHub client
+  tests (pagination links, ETag cache, rate budget, error mapping).
+- `npm run test` ran 19 tests across 8 files; `npm run build` produced 87.0 kB
   gzipped JS.
 - The device flow was smoke-tested directly against the real OAuth App client
   id: `POST https://github.com/login/device/code` returned a `user_code`,
@@ -50,6 +51,9 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 
 ## What is unproven, on purpose
 
+- **Repository discovery has not been run against the live API from the app.**
+  The client logic is unit-tested; a Refresh in the running app is the next
+  end-to-end check.
 - **There is no automated UI or end-to-end test.** The window and sign-in were
   confirmed by hand; the repo only has unit and component tests.
 - **Interactive browser approval is not automated.** The device-code request and

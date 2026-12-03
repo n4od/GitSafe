@@ -45,6 +45,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   `schema_migrations` ledger. Schema: `meta`, `accounts`, `repositories`,
   `backups`, `settings`. DAOs for repositories, backups and settings, plus a
   per-repository retention sweep (`M3-01`–`M3-05`).
+- **M4 GitHub client.** A `reqwest` client for identity and paginated repository
+  discovery (`/user/repos`, every page via the `Link` header), with an in-memory
+  `ETag` cache and the rate-limit headers recorded per response. Error mapping
+  distinguishes 401 (re-auth), primary and secondary rate limits, SAML SSO, and
+  404 (`M4-01`–`M4-06`). `repos_list` reads the cache and `repos_available`
+  fetches, upserts and returns; the signed-in screen lists the repositories.
 
 ### Notes
 

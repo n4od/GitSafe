@@ -105,19 +105,20 @@ migrations; DAO tests pass (6 database tests).
 
 ---
 
-## M4 — GitHub client · M
+## M4 — GitHub client · M — **complete**
 
 **Goal:** reliable, rate-aware repository discovery.
 
-- [ ] `M4-01` `reqwest` client, timeouts, GitHub API version header
-- [ ] `M4-02` `github/endpoints.rs` + `models.rs`
-- [ ] `M4-03` Paginated `GET /user/repos?affiliation=owner,collaborator,organization_member`
-- [ ] `M4-04` ETag cache and rate budget / backoff
-- [ ] `M4-05` Error mapping: 401 → re-auth; 403 with `X-RateLimit-Remaining: 0` → rate limited; SAML 403 → actionable message; 404 → not found
-- [ ] `M4-06` `GET /user` identity
+- [x] `M4-01` `reqwest` client, timeouts, GitHub API version header
+- [x] `M4-02` `github/endpoints.rs` + `models.rs`
+- [x] `M4-03` Paginated `GET /user/repos?affiliation=owner,collaborator,organization_member`
+- [x] `M4-04` `ETag` cache and rate-limit budget (proactive backoff belongs to the M7 scheduler)
+- [x] `M4-05` Error mapping: 401 → re-auth; 403 with `X-RateLimit-Remaining: 0` → rate limited; secondary rate limit → `Retry-After`; SAML 403 → its own code; 404 → not found
+- [x] `M4-06` `GET /user` identity
 
-**Exit:** the repo picker lists all accessible repositories; a rate limit backs
-off instead of signing the user out.
+**Exit:** the signed-in screen lists all accessible repositories after a Refresh;
+a rate-limited response maps to a distinct error instead of signing the user
+out.
 
 ---
 

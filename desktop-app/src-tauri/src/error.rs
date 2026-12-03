@@ -63,6 +63,11 @@ pub enum AppError {
     #[error("insufficient permissions")]
     Forbidden { scope: Option<String> },
 
+    #[error(
+        "this organization requires SAML SSO authorization; authorize the OAuth app in GitHub and retry"
+    )]
+    SamlSsoRequired,
+
     #[error("repository is empty; there is nothing to back up")]
     EmptyRepository,
 
@@ -108,6 +113,7 @@ impl AppError {
             Self::SecondaryRateLimited { .. } => "secondary_rate_limited",
             Self::NotFound => "not_found",
             Self::Forbidden { .. } => "forbidden",
+            Self::SamlSsoRequired => "saml_sso",
             Self::EmptyRepository => "empty_repository",
             Self::Git(_) => "git",
             Self::Db { .. } => "db",

@@ -235,6 +235,20 @@ impl AuthService {
         self.publish(app, AuthState::SignedOut);
     }
 
+    /// The stored access token for the configured client id, if any.
+    ///
+    /// Returns `None` when a token was minted by a different client id, which
+    /// keeps the GitHub client from using a token with the wrong reach.
+    pub fn access_token(&self) -> Result<Option<String>, AppError> {
+        let Some(token) = self.store.load()? else {
+            return Ok(None);
+        };
+        if super::configured_client_id().as_deref() != Some(token.client_id.as_str()) {
+            return Ok(None);
+        }
+        Ok(Some(token.access_token))
+    }
+
     /// Restores a stored session at startup, or validates an explicit refresh.
     pub async fn refresh(self: &Arc<Self>, app: &AppHandle) {
         let Some(client_id) = super::configured_client_id() else {

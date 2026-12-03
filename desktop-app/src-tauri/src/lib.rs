@@ -33,6 +33,8 @@ pub fn run() {
             commands::auth::auth_cancel,
             commands::auth::auth_sign_out,
             commands::auth::auth_refresh,
+            commands::repos::repos_available,
+            commands::repos::repos_list,
             commands::system::system_info,
         ])
         .run(tauri::generate_context!());
@@ -77,6 +79,9 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let auth_service = Arc::new(auth::AuthService::new(token_store));
     app.manage(Arc::clone(&auth_service));
     app.manage(state::AppState::new());
+
+    // The GitHub client owns the HTTP connection, ETag cache and rate budget.
+    app.manage(github::GitHubClient::new()?);
 
     tracing::info!(
         version = env!("CARGO_PKG_VERSION"),

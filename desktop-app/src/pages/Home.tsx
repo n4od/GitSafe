@@ -2,6 +2,7 @@ import { GitBranch, ShieldCheck, Sparkles } from "lucide-react";
 import { AuthPanel } from "@/components/auth/AuthPanel";
 import { Badge } from "@/components/primitives/Badge";
 import { Card, CardBody, CardHeader } from "@/components/primitives/Card";
+import { RepositoryList } from "@/components/repos/RepositoryList";
 import type { AuthSession } from "@/lib/bindings/AuthSession";
 import type { SystemInfo } from "@/lib/bindings/SystemInfo";
 import { useSession } from "@/stores/auth";
@@ -77,6 +78,8 @@ function SignedIn({ session, info }: { session: AuthSession; info: SystemInfo | 
           )}
         </CardBody>
       </Card>
+
+      <RepositoryList />
 
       <Card>
         <CardHeader>
