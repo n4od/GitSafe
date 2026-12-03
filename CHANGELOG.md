@@ -18,6 +18,30 @@ _Nothing yet._
 
 ---
 
+## [0.2.5] — 2026-12-03
+
+### Added
+
+- **New app icon and mark (revises the M1 design system).** A coral shield with a
+  knocked-out commit branch, regenerated for every platform from the new
+  `src-tauri/icons/icon-source.svg` master. The in-app mark and the desktop icon
+  now share the same geometry.
+
+### Changed
+
+- **New visual identity.** The desktop UI is rebuilt around a cool light surface
+  with a coral accent and a single dark panel for the local archive. Type is
+  self-hosted Sora / Manrope / IBM Plex Mono (bundled woff2 — the webview still
+  never touches the network). The primitives (`Button`, `Badge`, `Card`,
+  `ProgressBar`, `Toast`, `Tooltip`), title bar, account menu and signed-out hero
+  were restyled, and the dashboard's right column is now a full-height sidebar
+  rather than floating cards.
+- Repository cards dropped their border in favour of a soft shadow, and private
+  repositories are tagged with an amber lock badge. Timestamps render as relative
+  times ("2h ago").
+
+---
+
 ## [0.2.0] — 2026-12-03
 
 ### Added
