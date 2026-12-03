@@ -1,6 +1,6 @@
 name: Desktop Release
 
-# Runs only on a `desktop-v*` tag, and only produces a *draft*: nothing is
+# Runs only on a `v*` tag, and only produces a *draft*: nothing is
 # published until a human reads the notes and checks the artifacts. A desktop
 # release that ships itself is a release nobody reviewed.
 #
@@ -9,7 +9,7 @@ name: Desktop Release
 # (`latest.json`) and its signing key land in M9-07.
 on:
   push:
-    tags: ["desktop-v*"]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -64,7 +64,7 @@ jobs:
             gh release create "$tag" \
               --repo "$GITHUB_REPOSITORY" \
               --draft \
-              --title "GitSafe Desktop ${tag}" \
+              --title "GitSafe Desktop ${tag#v}" \
               --notes "Draft. The artifacts are still being built; the release notes are written when it is published."
           fi
 

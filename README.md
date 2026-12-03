@@ -19,7 +19,7 @@ Tauri 2 + Rust core, React 19 frontend.
 
 ## Download
 
-Every release is built from a `desktop-v*` tag, and these links always point at
+Every release is built from a `v*` tag, and these links always point at
 the newest one (every asset name is version-less):
 
 | Platform                  | Installer                                                                                                                                                                                                                                                                                                             |

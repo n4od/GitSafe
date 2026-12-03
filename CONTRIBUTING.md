@@ -88,5 +88,5 @@ it. Never edit the generated bindings by hand.
 
 ## Releasing
 
-`desktop-v*` tags are built by `.github/workflows/desktop-release.yml` into a
+`v*` tags are built by `.github/workflows/desktop-release.yml` into a
 **draft** release. See `RELEASING.md`. Releases are unsigned.

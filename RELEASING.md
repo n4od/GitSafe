@@ -1,7 +1,7 @@
 # Releasing
 
-How a tag becomes installers. A `desktop-v*` tag builds a **draft** release with
-unsigned installers and checksums; auto-update and portable builds are still
+How a tag becomes installers. A `v*` tag builds a **draft** release with
+unsigned installers, portable archives and checksums; auto-update is still
 ahead.
 
 ---
@@ -19,17 +19,16 @@ A version bump touches four files:
 
 ## Tags
 
-Desktop releases are cut from `desktop-v*` tags (for example `desktop-v0.1.0`)
-so they cannot collide with the Go web app's tags in the same repository.
+Desktop releases are cut from `v*` tags (for example `v0.2.0`).
 
 ```bash
-git tag desktop-v0.1.0
-git push origin desktop-v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 ## What the release job does
 
-`.github/workflows/desktop-release.yml` runs on a `desktop-v*` tag and:
+`.github/workflows/desktop-release.yml` runs on a `v*` tag and:
 
 1. Creates a **draft** release. Nothing is published until a human reads the
    notes and checks the artifacts.
