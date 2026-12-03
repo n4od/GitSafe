@@ -1,0 +1,151 @@
+name: Desktop CI
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "desktop-app/**"
+      - ".github/workflows/desktop-ci.yml"
+  pull_request:
+    paths:
+      - "desktop-app/**"
+      - ".github/workflows/desktop-ci.yml"
+
+concurrency:
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+defaults:
+  run:
+    working-directory: desktop-app
+
+jobs:
+  frontend:
+    name: Frontend (typecheck, lint, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+      - name: Bundle budget
+        run: |
+          size=$(find dist/assets -name '*.js' -printf '%s\n' | awk '{s+=$1} END {print s}')
+          gz=$(gzip -c dist/assets/*.js | wc -c)
+          echo "js raw=${size}B gzip=${gz}B"
+          if [ "$gz" -gt 307200 ]; then
+            echo "::error::initial JS exceeds the 300 KB gzipped budget"
+            exit 1
+          fi
+
+  backend:
+    name: Backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libsecret-1-dev
+
+      - name: Install the pinned toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          # Pinned to the version this project is verified against. `stable`
+          # drifts, and a new clippy lint under `-D warnings` turns that drift
+          # into a failed build with no code change.
+          toolchain: 1.95.0
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-app/src-tauri
+
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --all-targets
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+
+      - run: npm ci
+      # High and critical only: a moderate advisory in a build tool is not worth
+      # blocking a release over.
+      - run: npm audit --audit-level=high
+
+      - name: Install the pinned toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
+          components: rustfmt, clippy
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Audit Rust dependencies
+        run: |
+          cargo audit --file src-tauri/Cargo.lock --json > audit.json || true
+
+          python3 - <<'PY'
+          import json, sys
+
+          report = json.load(open("audit.json"))
+          vulnerabilities = report.get("vulnerabilities", {}).get("list", []) or []
+
+          for item in vulnerabilities:
+              advisory = item["advisory"]
+              package = item["package"]
+              summary = (
+                  f"{advisory['id']}: {package['name']} {package['version']} — "
+                  f"{advisory['title']} ({advisory.get('url', '')})"
+              )
+              print(summary)
+              print(f"::error title={advisory['id']}::{summary}")
+
+          print(f"{len(vulnerabilities)} vulnerabilities")
+
+          if vulnerabilities:
+              print(
+                  "Fix: bump the affected crate (cargo update -p <name>), or record "
+                  "a documented exemption if it cannot be reached from this app."
+              )
+              sys.exit(1)
+          PY

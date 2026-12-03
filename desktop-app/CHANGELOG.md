@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to **GitSafe Desktop** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+**Scope:** this file records what has actually shipped or landed on the desktop
+branch. Forward-looking work lives in [ROADMAP.md](./ROADMAP.md) — do not
+duplicate it here. Every entry should be traceable to a roadmap task ID
+(`M0-02`, etc.) where one exists.
+
+---
+
+## [Unreleased]
+
+### Added
+
+- **M0 foundation.** A Tauri 2 + React 19 desktop app under `desktop-app/`: a
+  window that opens and shows build metadata read over the typed IPC bridge
+  (`M0-02`, `M0-03`, `M0-05`).
+- **Typed IPC and error contract.** `src/lib/ipc.ts` is the only bridge to Rust,
+  and `AppError` serializes as `{ code, message, retryable }` with the message
+  redacted before it crosses the boundary (`M0-07`).
+- **Redacted logging.** A daily-rotating file log whose writer scrubs
+  GitHub-token and OAuth shapes before anything reaches disk (`M0-08`).
+- **Minimal capabilities.** The main window gets `core:default` and
+  `opener:allow-open-url` only; no `shell`, `fs`, or `http` permissions
+  (`M0-06`).
+- **Docs scaffold.** README, ROADMAP, ARCHITECTURE, CHANGELOG, AGENTS,
+  VERIFICATION and RELEASING (`M0-10`).
+
+### Notes
+
+- Not yet functional as a backup tool: sign-in (M2), repository listing (M4) and
+  the backup engine (M5) are still ahead. The foundation milestone is about a
+  correct, testable shell.

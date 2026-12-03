@@ -9,6 +9,11 @@ GitSafe backs up your GitHub repositories. Sign in with GitHub and GitSafe
 saves a complete, restorable `git bundle` of each repository to a `GitSafe`
 folder in your own Google Drive (or downloads it to your computer).
 
+> **Desktop app.** A local-first desktop version lives in
+> [`desktop-app/`](desktop-app/): Tauri 2 + Rust + React, with GitHub
+> device-flow sign-in and local repository backups. It is in early development;
+> see [`desktop-app/ROADMAP.md`](desktop-app/ROADMAP.md).
+
 ## Quick Start for Contributors
 
 To run and test the GitSafe web dashboard locally, you will need a personal GitHub OAuth App:

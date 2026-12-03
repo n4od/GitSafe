@@ -1,0 +1,255 @@
+name: Desktop Release
+
+# Runs only on a `desktop-v*` tag, and only produces a *draft*: nothing is
+# published until a human reads the notes and checks the artifacts. A desktop
+# release that ships itself is a release nobody reviewed.
+#
+# The pipeline is built out across milestone M9 (see desktop-app/ROADMAP.md).
+# It currently produces installers and checksums; the updater manifest
+# (`latest.json`) and its signing key land in M9-07.
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build (workflow_dispatch cannot use github.ref_name reliably)"
+        required: true
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+# Creating the draft, uploading assets to it, and reading it back all need write
+# access to release contents. The default token is read-only.
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  # Baked into the binary at compile time by `option_env!` so a packaged build
+  # can sign in without the user setting anything. A client id is public by
+  # design — it identifies the app, not the user — and the device flow never
+  # uses a client secret. Stored as a repository variable so it can be repointed
+  # without editing this file.
+  GITSAFE_GITHUB_CLIENT_ID: ${{ vars.GITSAFE_GITHUB_CLIENT_ID }}
+  # Required for an OAuth App, where the scope string *is* the permission.
+  # Set the repository variable to "repo" to reach private repositories.
+  GITSAFE_GITHUB_SCOPES: ${{ vars.GITSAFE_GITHUB_SCOPES }}
+
+defaults:
+  run:
+    working-directory: desktop-app
+
+jobs:
+  prepare:
+    name: Prepare the draft
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.name }}
+    steps:
+      - name: Resolve the tag
+        id: tag
+        shell: bash
+        working-directory: .
+        run: echo "name=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Create the draft release
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ steps.tag.outputs.name }}"
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "a release for ${tag} already exists; leaving it alone"
+          else
+            gh release create "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --draft \
+              --title "GitSafe Desktop ${tag}" \
+              --notes "Draft. The artifacts are still being built; the release notes are written when it is published."
+          fi
+
+  build:
+    name: Build (${{ matrix.slug }})
+    needs: prepare
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+            slug: macos-arm64
+          - platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+            slug: macos-x64
+          - platform: ubuntu-22.04
+            args: ""
+            slug: linux-x64
+          - platform: windows-latest
+            args: ""
+            slug: windows-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libsecret-1-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-app/package-lock.json
+
+      - name: Install the pinned toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.95.0
+          components: rustfmt, clippy
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-app/src-tauri
+          key: release-${{ matrix.platform }}
+
+      - run: npm ci
+
+      # The tests already ran in CI on the merge; this is the last chance to
+      # catch a tag cut from a broken commit.
+      - name: Verify the tag builds and passes
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml --all-targets
+          npm run test
+
+      # Build only: no tagName, no releaseId, so the action uploads nothing.
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop-app
+          args: ${{ matrix.args }}
+
+      # Version-less release names: `/releases/latest/download/<name>` only
+      # resolves while the name is unchanged from release to release.
+      - name: Collect the release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+
+          shopt -s nullglob
+
+          find_one() {
+            local label="$1"
+            shift
+            local pattern match
+            for pattern in "$@"; do
+              for match in $pattern; do
+                FOUND="$match"
+                return 0
+              done
+            done
+            {
+              echo "::error::could not find ${label}"
+              for pattern in "$@"; do echo "  tried: $pattern"; done
+            } >&2
+            exit 1
+          }
+
+          case "${{ matrix.platform }}" in
+            windows-latest)
+              find_one 'the NSIS installer' 'src-tauri/target/release/bundle/nsis/*.exe'
+              cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}-setup.exe"
+              find_one 'the MSI' 'src-tauri/target/release/bundle/msi/*.msi'
+              cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}.msi"
+              ;;
+            ubuntu-22.04)
+              find_one 'the .deb' 'src-tauri/target/release/bundle/deb/*.deb'
+              cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}.deb"
+              find_one 'the AppImage' 'src-tauri/target/release/bundle/appimage/*.AppImage'
+              cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}.AppImage"
+              ;;
+            macos-latest)
+              target="${{ matrix.args }}"
+              target="${target#--target }"
+              find_one 'the .dmg' "src-tauri/target/${target}/release/bundle/dmg/*.dmg"
+              cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}.dmg"
+              ;;
+          esac
+
+          ls -l release-assets
+
+      - name: Upload the release assets
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" desktop-app/release-assets/* --clobber
+
+  verify:
+    name: Verify the draft
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The README links to /releases/latest/download/<name>, which only works
+      # while every release carries those exact names. A renamed artifact is a
+      # silent 404 for anyone clicking Download, so the names are cross-checked
+      # against the README here rather than discovered by a user.
+      - name: Check the README links to these exact files
+        shell: bash
+        run: |
+          missing=0
+          for name in \
+            GitSafe-windows-x64-setup.exe \
+            GitSafe-windows-x64.msi \
+            GitSafe-macos-arm64.dmg \
+            GitSafe-macos-x64.dmg \
+            GitSafe-linux-x64.deb \
+            GitSafe-linux-x64.AppImage
+          do
+            if ! grep -q "releases/latest/download/${name}" README.md; then
+              echo "::error::README has no latest/download link for ${name}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "The README links to every expected file."
+
+      - name: Publish SHA-256 checksums
+        shell: bash
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ needs.prepare.outputs.tag }}"
+          set -euo pipefail
+
+          mkdir -p dist
+          # Hash what actually arrived, not what the build produced: these
+          # bundles are unsigned, so a checksum is the only integrity signal a
+          # user has.
+          gh release download "$tag" --dir dist --pattern 'GitSafe-*'
+
+          cd dist
+          sha256sum GitSafe-* > SHA256SUMS.txt
+          echo "--- SHA256SUMS.txt ---"
+          cat SHA256SUMS.txt
+
+          gh release upload "$tag" SHA256SUMS.txt --clobber

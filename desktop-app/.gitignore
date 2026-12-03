@@ -1,0 +1,23 @@
+# Local agent/working notes, not part of the shipped app.
+PLAN.md
+AGENTS.md
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+
+# Logs and local environment
+*.log
+.env
+.env.local
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
