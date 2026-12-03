@@ -2,6 +2,9 @@
 PLAN.md
 AGENTS.md
 
+# Throwaway design previews and mocks — local only, never shipped.
+design-previews/
+
 # Dependencies and build output
 node_modules/
 dist/

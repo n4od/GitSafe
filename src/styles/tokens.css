@@ -1,35 +1,51 @@
 /*
- * Design tokens — single source of truth for colour.
+ * Design tokens — single source of truth for colour and type.
  *
  * Declared inside `@theme` so Tailwind v4 generates utilities (`bg-surface`,
  * `text-ink`, `border-line`, ...) AND emits the variables on `:root`, which
  * lets hand-written CSS reference them without duplicating hex values.
+ *
+ * The palette is the "Modern" identity: a cool light UI with a coral accent and
+ * a single dark panel reserved for the archive card.
  */
 @theme {
-  --color-surface: #0b0c0e;
-  --color-raised: #171a21;
-  --color-overlay: #1c2029;
-  --color-line: #262a33;
-  --color-line-strong: #323845;
-  --color-chrome: #101217;
+  /* Surfaces */
+  --color-surface: #f6f7f9;
+  --color-raised: #ffffff;
+  --color-overlay: #eef0f4;
+  --color-line: #e8eaef;
+  --color-line-strong: #dce0e8;
+  --color-chrome: #ffffff;
 
-  --color-ink: #e8eaed;
-  --color-ink-soft: #9ba3ae;
-  --color-ink-muted: #77808c;
+  /* Text */
+  --color-ink: #15161a;
+  --color-ink-soft: #5a5e6b;
+  --color-ink-muted: #8b90a0;
 
-  --color-accent: #4c8dff;
+  /* Accent — GitSafe coral. */
+  --color-accent: #ff4d2e;
 
-  /* A control fill that reads on any of the three surfaces above. */
-  --color-field: #262b36;
+  /* A control fill that reads on any of the surfaces above. */
+  --color-field: #eef0f4;
 
-  --color-ok: #34d399;
-  --color-bad: #f05252;
-  --color-warn: #f59e0b;
-  --color-live: #f5b942;
-  --color-idle: #64748b;
+  /* Status */
+  --color-ok: #12a374;
+  --color-bad: #e5484d;
+  --color-warn: #e08a00;
+  --color-live: #e08a00;
+  --color-idle: #94a0b0;
 
-  --radius-card: 14px;
-  --radius-control: 9px;
+  /* The one dark surface: the local-archive card. */
+  --color-panel: #1a1c24;
+  --color-panel-2: #262a38;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+
+  /* Type scale */
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Looping ring for transient statuses. Gated in JS by useMotionAllowed(). */
   --animate-pulse-ring: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -47,7 +63,7 @@
   }
 }
 
-/* Semantic aliases used by non-Tailwind CSS (see global.css). */
+/* Semantic aliases used by non-Tailwind CSS (see global.css / fonts.css). */
 :root {
   --bg-base: var(--color-surface);
   --bg-raised: var(--color-raised);
@@ -64,5 +80,5 @@
   --st-running: var(--color-live);
   --st-neutral: var(--color-idle);
 
-  color-scheme: dark;
+  color-scheme: light;
 }

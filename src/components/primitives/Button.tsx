@@ -6,16 +6,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-surface hover:bg-accent/90 active:bg-accent/80",
+  primary:
+    "bg-accent text-white shadow-[0_8px_18px_-8px_rgba(255,77,46,0.65)] hover:brightness-[1.06] active:brightness-95",
   secondary:
-    "border border-line-strong bg-raised text-ink hover:bg-overlay active:bg-raised",
-  ghost: "text-ink-soft hover:bg-raised hover:text-ink active:bg-overlay",
-  danger: "bg-bad text-surface hover:bg-bad/90 active:bg-bad/80",
+    "border border-line-strong bg-raised text-ink shadow-[0_1px_2px_rgba(20,22,26,0.04)] hover:bg-overlay active:bg-raised",
+  ghost: "text-ink-soft hover:bg-overlay hover:text-ink active:bg-overlay",
+  danger: "bg-bad text-white hover:brightness-[1.06] active:brightness-95",
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-7 gap-1.5 px-2.5 text-xs",
-  md: "h-8 gap-2 px-3 text-[13px]",
+  sm: "h-8 gap-1.5 px-3 text-xs",
+  md: "h-9 gap-2 px-3.5 text-[13px]",
 };
 
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {
@@ -42,8 +43,8 @@ export function Button({
       disabled={disabled ?? loading}
       aria-busy={loading ? true : undefined}
       className={cn(
-        "inline-flex select-none items-center justify-center rounded-control font-medium",
-        "transition-colors duration-150",
+        "inline-flex select-none items-center justify-center rounded-control font-semibold tracking-[-0.01em]",
+        "transition-[filter,background-color,color,box-shadow] duration-150",
         "disabled:pointer-events-none disabled:opacity-50",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
         VARIANTS[variant],

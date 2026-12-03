@@ -40,7 +40,7 @@ function ToastItem({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-start gap-2.5 rounded-card border bg-overlay p-3 shadow-xl",
+        "pointer-events-auto flex items-start gap-2.5 rounded-card border bg-raised p-3 shadow-xl",
         TONE_STYLES[toast.tone],
       )}
     >

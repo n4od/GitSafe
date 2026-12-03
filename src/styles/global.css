@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./fonts.css";
 
 html,
 body,
@@ -11,17 +12,11 @@ body {
   margin: 0;
   background-color: var(--bg-base);
   color: var(--text-primary);
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    sans-serif;
-  font-size: 13px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   /* Desktop app: never bounce or rubber-band the chrome. */
   overscroll-behavior: none;
@@ -62,7 +57,7 @@ textarea:focus-visible {
   }
 }
 
-/* Thin, unobtrusive scrollbars that match the obsidian palette. */
+/* Thin, unobtrusive scrollbars that match the app palette. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;

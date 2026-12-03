@@ -65,7 +65,7 @@ export default function App() {
               {session ? (
                 <>
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     aria-label="Settings"
                     title="Settings"
@@ -82,7 +82,7 @@ export default function App() {
             </>
           }
         />
-        <main className="min-h-0 flex-1 overflow-auto">
+        <main className="min-h-0 flex-1 overflow-hidden">
           {gallery ? <KitchenSink /> : <Home />}
         </main>
         <StatusBar

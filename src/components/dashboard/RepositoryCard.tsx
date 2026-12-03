@@ -1,13 +1,13 @@
-import { History, Package } from "lucide-react";
+import { History, Lock, Package } from "lucide-react";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
-import { Card, CardBody } from "@/components/primitives/Card";
+import { Card } from "@/components/primitives/Card";
 import { ProgressBar } from "@/components/primitives/ProgressBar";
 import { StatusBadge } from "@/components/status/StatusBadge";
 import { startBackup } from "@/lib/backup-commands";
 import { toBackupStatus } from "@/lib/backup-status";
 import type { RepositoryView } from "@/lib/bindings/RepositoryView";
-import { formatSizeKb, formatWhen } from "@/lib/format";
+import { formatSizeKb, formatRelative } from "@/lib/format";
 import { useBackupStore } from "@/stores/backups";
 import { toast } from "@/stores/toasts";
 
@@ -18,6 +18,21 @@ const PHASE_PROGRESS: Record<string, number> = {
   moving: 98,
 };
 
+/** Tints for the repository monogram, chosen deterministically from the id. */
+const TINTS = [
+  { bg: "#ffede8", fg: "#e8431f" },
+  { bg: "#e7f7f0", fg: "#0e8f66" },
+  { bg: "#efedfe", fg: "#5b4be0" },
+  { bg: "#fff4e0", fg: "#b87700" },
+];
+const FALLBACK_TINT = { bg: "#ffede8", fg: "#e8431f" };
+
+function monogram(fullName: string): string {
+  const name = fullName.split("/").pop() ?? fullName;
+  const letters = name.replace(/[^a-zA-Z0-9]/g, "");
+  return (letters.slice(0, 2) || "??").toUpperCase();
+}
+
 interface RepositoryCardProps {
   repository: RepositoryView;
   onHistory: (repository: RepositoryView) => void;
@@ -25,6 +40,11 @@ interface RepositoryCardProps {
 
 export function RepositoryCard({ repository, onHistory }: RepositoryCardProps) {
   const phase = useBackupStore((store) => store.phases[repository.githubId]);
+  const percent = PHASE_PROGRESS[phase ?? ""] ?? 10;
+  const tint = TINTS[Math.abs(repository.githubId) % TINTS.length] ?? FALLBACK_TINT;
+  const slash = repository.fullName.indexOf("/");
+  const owner = slash === -1 ? "" : repository.fullName.slice(0, slash);
+  const name = slash === -1 ? repository.fullName : repository.fullName.slice(slash + 1);
 
   function backUp(): void {
     void startBackup(repository.githubId).catch((error: unknown) => {
@@ -37,60 +57,73 @@ export function RepositoryCard({ repository, onHistory }: RepositoryCardProps) {
   }
 
   return (
-    <Card>
-      <CardBody className="space-y-3">
-        <div className="flex items-start gap-2">
-          <Package className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <div
-              className="truncate text-[13px] font-medium text-ink"
-              title={repository.fullName}
-            >
-              {repository.fullName}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              {repository.private ? (
-                <Badge tone="warning">private</Badge>
-              ) : (
-                <Badge tone="neutral">public</Badge>
-              )}
-              {repository.archived ? <Badge tone="neutral">archived</Badge> : null}
-              <Badge tone="neutral">{formatSizeKb(repository.sizeKb)}</Badge>
-            </div>
-          </div>
-          <StatusBadge status={toBackupStatus(repository.lastBackupStatus)} />
+    <Card className="border-0 p-[18px] shadow-[0_2px_10px_-4px_rgba(20,22,26,0.12)] transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(20,22,26,0.22)]">
+      <div className="flex items-center gap-3">
+        <div
+          className="grid size-9 shrink-0 place-items-center rounded-[11px] font-mono text-[12px] font-semibold"
+          style={{ backgroundColor: tint.bg, color: tint.fg }}
+          aria-hidden="true"
+        >
+          {monogram(repository.fullName)}
         </div>
+        <div
+          className="min-w-0 flex-1 truncate text-[14.5px] font-bold tracking-[-0.01em] text-ink"
+          title={repository.fullName}
+        >
+          {owner ? <span className="text-ink-muted">{owner}/</span> : null}
+          {name}
+        </div>
+        <StatusBadge status={toBackupStatus(repository.lastBackupStatus)} />
+      </div>
 
-        <div className="text-[11px] text-ink-muted">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-soft">
+        <span className="font-mono">{repository.defaultBranch}</span>
+        <span className="text-ink-muted">
           {repository.lastBackupAt
-            ? `Last backup ${formatWhen(repository.lastBackupAt)}`
+            ? formatRelative(repository.lastBackupAt)
             : "Never backed up"}
-        </div>
-
-        {phase ? (
-          <div className="space-y-1.5">
-            <ProgressBar
-              value={PHASE_PROGRESS[phase] ?? 10}
-              label={`${repository.fullName}: ${phase}`}
-            />
-            <div className="text-[11px] text-ink-muted">{phase}…</div>
-          </div>
+        </span>
+        <span className="font-mono font-medium text-ink">
+          {formatSizeKb(repository.sizeKb)}
+        </span>
+        {repository.private ? (
+          <Badge tone="warning" className="gap-1">
+            <Lock className="size-3" aria-hidden="true" />
+            Private
+          </Badge>
         ) : null}
+        {repository.archived ? <span className="text-ink-muted">Archived</span> : null}
+      </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" loading={Boolean(phase)} onClick={backUp}>
-            Back up
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            leadingIcon={<History className="size-3.5" />}
-            onClick={() => onHistory(repository)}
-          >
-            History
-          </Button>
+      {phase ? (
+        <div className="mt-3.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11.5px]">
+            <span className="text-ink-soft">{phase}...</span>
+            <span className="font-mono font-semibold text-ink">{percent}%</span>
+          </div>
+          <ProgressBar value={percent} label={`${repository.fullName}: ${phase}`} />
         </div>
-      </CardBody>
+      ) : null}
+
+      <div className="mt-4 flex items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          loading={Boolean(phase)}
+          leadingIcon={<Package className="size-3.5" />}
+          onClick={backUp}
+        >
+          Back up
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon={<History className="size-3.5" />}
+          onClick={() => onHistory(repository)}
+        >
+          History
+        </Button>
+      </div>
     </Card>
   );
 }

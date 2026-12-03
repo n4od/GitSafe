@@ -49,20 +49,24 @@ export function AccountMenu({ session }: { session: AuthSession }) {
       <button
         type="button"
         aria-haspopup="menu"
+        aria-label="Account menu"
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);
         }}
-        className="flex items-center gap-1.5 rounded-control px-1.5 py-1 text-xs text-ink-soft transition-colors hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="flex items-center gap-1 rounded-full p-0.5 pr-1 text-ink-soft transition-colors hover:bg-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {session.avatarUrl ? (
           <img
             src={session.avatarUrl}
             alt=""
-            className="size-6 rounded-full bg-overlay"
+            className="size-8 rounded-full bg-overlay"
           />
-        ) : null}
-        <span className="max-w-32 truncate">{session.login}</span>
+        ) : (
+          <span className="grid size-8 place-items-center rounded-full bg-ink text-[13px] font-bold text-white">
+            {session.login.charAt(0).toUpperCase()}
+          </span>
+        )}
         <ChevronDown
           className={cn("size-3.5 transition-transform", open && "rotate-180")}
           aria-hidden="true"

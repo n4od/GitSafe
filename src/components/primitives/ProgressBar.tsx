@@ -20,7 +20,7 @@ export function ProgressBar({ value, max = 100, label, className }: ProgressBarP
       aria-valuemax={safeMax}
       aria-valuenow={clamped}
       aria-label={label}
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-overlay", className)}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-overlay", className)}
     >
       <div
         className="h-full rounded-full bg-accent transition-[width] duration-200"
