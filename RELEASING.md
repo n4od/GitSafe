@@ -1,7 +1,8 @@
 # Releasing
 
-How a tag becomes installers. The pipeline itself lands in milestone **M9**;
-this document describes the target shape so the naming decisions are made once.
+How a tag becomes installers. A `desktop-v*` tag builds a **draft** release with
+unsigned installers and checksums; auto-update and portable builds are still
+ahead.
 
 ---
 

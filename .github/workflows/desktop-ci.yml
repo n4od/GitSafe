@@ -3,13 +3,7 @@ name: Desktop CI
 on:
   push:
     branches: ["main"]
-    paths:
-      - "desktop-app/**"
-      - ".github/workflows/desktop-ci.yml"
   pull_request:
-    paths:
-      - "desktop-app/**"
-      - ".github/workflows/desktop-ci.yml"
 
 concurrency:
   group: desktop-ci-${{ github.ref }}
@@ -18,10 +12,6 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-
-defaults:
-  run:
-    working-directory: desktop-app
 
 jobs:
   frontend:
@@ -34,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: desktop-app/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - run: npm ci
       - run: npm run typecheck
@@ -84,7 +74,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: desktop-app/src-tauri
+          workspaces: src-tauri
 
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
@@ -103,7 +93,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: desktop-app/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - run: npm ci
       # High and critical only: a moderate advisory in a build tool is not worth

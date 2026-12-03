@@ -4,7 +4,7 @@ name: Desktop Release
 # published until a human reads the notes and checks the artifacts. A desktop
 # release that ships itself is a release nobody reviewed.
 #
-# The pipeline is built out across milestone M9 (see desktop-app/ROADMAP.md).
+# The pipeline is built out across milestone M9 (see ROADMAP.md).
 # It currently produces installers and checksums; the updater manifest
 # (`latest.json`) and its signing key land in M9-07.
 on:
@@ -36,10 +36,6 @@ env:
   # Required for an OAuth App, where the scope string *is* the permission.
   # Set the repository variable to "repo" to reach private repositories.
   GITSAFE_GITHUB_SCOPES: ${{ vars.GITSAFE_GITHUB_SCOPES }}
-
-defaults:
-  run:
-    working-directory: desktop-app
 
 jobs:
   prepare:
@@ -111,7 +107,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: desktop-app/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install the pinned toolchain
         uses: dtolnay/rust-toolchain@master
@@ -122,7 +118,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: desktop-app/src-tauri
+          workspaces: src-tauri
           key: release-${{ matrix.platform }}
 
       - run: npm ci
@@ -139,7 +135,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          projectPath: desktop-app
           args: ${{ matrix.args }}
 
       # Version-less release names: `/releases/latest/download/<name>` only
@@ -197,7 +192,7 @@ jobs:
         working-directory: .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ needs.prepare.outputs.tag }}" desktop-app/release-assets/* --clobber
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" release-assets/* --clobber
 
   verify:
     name: Verify the draft

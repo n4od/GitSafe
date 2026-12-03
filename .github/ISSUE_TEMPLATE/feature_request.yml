@@ -1,37 +1,40 @@
 name: Feature request
-description: Suggest an idea or improvement for GitSafe
+description: Suggest an idea for GitSafe Desktop
 title: "feat: "
-labels: ["enhancement", "triage"]
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! Please check the [roadmap](../ROADMAP.md) first.
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What problem would this solve? Who is affected?
+      label: What problem does this solve?
+      description: The job you are trying to do, and what gets in the way today.
     validations:
       required: true
   - type: textarea
-    id: proposal
+    id: solution
     attributes:
-      label: Proposed solution
-      description: How should it work? UI, API or configuration changes?
+      label: What would you like to happen?
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
+      label: Alternatives you have considered
   - type: dropdown
-    id: cost
+    id: area
     attributes:
-      label: Does it fit a $0 free-tier deployment?
-      description: GitSafe runs on free tiers (Render free, free PostgreSQL, GitHub Actions).
+      label: Area
+      multiple: true
       options:
-        - "Yes"
-        - "No / not sure"
-  - type: checkboxes
-    id: contribute
-    attributes:
-      label: Contribution
-      options:
-        - label: I'd like to work on this myself
+        - GitHub sign-in
+        - Repository list
+        - Backups
+        - Backup history
+        - Destination (local / Google Drive)
+        - Scheduling / native integration
+        - UI
+        - Other

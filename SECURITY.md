@@ -1,7 +1,7 @@
 # Security Policy
 
-GitSafe handles OAuth tokens for GitHub and Google Drive, so we take security
-reports seriously.
+GitSafe Desktop holds a GitHub access token and writes repository bundles to
+your disk, so we take security reports seriously.
 
 ## Reporting a vulnerability
 
@@ -10,13 +10,13 @@ problems.**
 
 Report privately through GitHub Security Advisories:
 
-1. Go to <https://github.com/b-isry/gitsafe/security/advisories/new>
+1. Go to <https://github.com/n4od/GitSafe/security/advisories/new>
    (the repository's **Security** tab → **Report a vulnerability**).
-2. Describe the issue, the affected version or commit, the impact, and the
-   steps to reproduce. Include a proof of concept if you have one.
+2. Describe the issue, the affected version or commit, the impact, and the steps
+   to reproduce. Include a proof of concept if you have one.
 
-Please include as much as you can, but **never include real tokens or
-secrets** of other people.
+Please include as much as you can, but **never include real tokens or other
+people's secrets**.
 
 What to expect:
 
@@ -29,20 +29,25 @@ disclosure. We follow coordinated disclosure through the published advisory.
 
 ## Supported versions
 
-GitSafe is pre-1.0 and deployed from `main`. Only the latest `main` receives
-security fixes.
+GitSafe Desktop is pre-1.0. Only the latest release (and the latest `main`)
+receives security fixes.
 
 ## Scope
 
 In scope:
 
-- The GitSafe server and web UI in this repository: authentication, sessions,
-  CSRF, OAuth state, token storage and encryption, access control between
-  users, the cron endpoint, and backup handling.
+- The desktop app in this repository: GitHub device-flow sign-in, token custody
+  in the OS keychain, the local SQLite store, the git clone/bundle subprocess,
+  bundle naming, hashing and placement, the Tauri IPC surface, the release
+  workflow, and the updater once it lands.
+- Anything that could expose a token, cross accounts, escape the configured
+  destination folder, or execute code through repository names or git output.
 
 Out of scope:
 
-- Vulnerabilities in GitHub, Google or Render themselves.
-- Denial of service through volume alone.
+- Vulnerabilities in GitHub, Google, your operating system or your git
+  installation.
+- Unsigned installers triggering SmartScreen or Gatekeeper (known and
+  documented).
+- Denial of service through volume alone (a very large repository).
 - Reports from automated scanners without a demonstrated impact.
-- Missing hardening headers without an exploit.

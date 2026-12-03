@@ -16,9 +16,9 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ### Added
 
-- **M0 foundation.** A Tauri 2 + React 19 desktop app under `desktop-app/`: a
-  window that opens and shows build metadata read over the typed IPC bridge
-  (`M0-02`, `M0-03`, `M0-05`).
+- **M0 foundation.** A Tauri 2 + React 19 desktop app: a window that opens and
+  shows build metadata read over the typed IPC bridge (`M0-02`, `M0-03`,
+  `M0-05`).
 - **Typed IPC and error contract.** `src/lib/ipc.ts` is the only bridge to Rust,
   and `AppError` serializes as `{ code, message, retryable }` with the message
   redacted before it crosses the boundary (`M0-07`).

@@ -1,5 +1,5 @@
 # Generates the square source icon that `npm run tauri icon` derives every
-# platform size from. Run from desktop-app/:  pwsh -File scripts/generate-app-icon.ps1
+# platform size from. Run from the repository root:  pwsh -File scripts/generate-app-icon.ps1
 param(
     [string]$Out = (Join-Path $PSScriptRoot "..\src-tauri\app-icon.png")
 )
