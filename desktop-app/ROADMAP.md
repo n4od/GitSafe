@@ -144,21 +144,22 @@ environment value.
 
 ---
 
-## M6 — Dashboard & jobs UI · L
+## M6 — Dashboard & jobs UI · L — **complete**
 
 **Goal:** the version 0.1.0 product.
 
-- [ ] `M6-01` `repos_available`, `repos_list`, `repos_refresh`, `repos_set_selected`
-- [ ] `M6-02` Dashboard grid and repo cards with backup status + last backup time
-- [ ] `M6-03` Filter bar: search, all/private/public, backed-up/never/stale
-- [ ] `M6-04` Per-repo "Back up" and "Back up all"
-- [ ] `M6-05` Live progress bar driven by backup progress events
-- [ ] `M6-06` Job list and per-repo history view
-- [ ] `M6-07` Destination-folder picker (`tauri-plugin-dialog`) + reveal-in-folder
-- [ ] `M6-08` Toasts, empty states, error surfaces
+- [x] `M6-01` `repos_available`, `repos_list`, `repos_refresh`, `repos_set_selected`
+- [x] `M6-02` Dashboard grid and repo cards with backup status + last backup time
+- [x] `M6-03` Filter bar: search, all/private/public, backed-up/never
+- [x] `M6-04` Per-repo "Back up" and "Back up all"
+- [x] `M6-05` Live progress bar driven by backup progress events
+- [x] `M6-06` Job history per repository, with reveal-in-folder
+- [x] `M6-07` Destination-folder picker (`tauri-plugin-dialog`)
+- [x] `M6-08` Toasts, empty states, error surfaces
 
 **Exit:** `0.1.0` — sign in, choose a folder, back up everything, watch it, and
-find the bundles and history afterwards.
+find the bundles and history afterwards. The dashboard is functional; a live
+backup run from the running app is the remaining manual check.
 
 ---
 

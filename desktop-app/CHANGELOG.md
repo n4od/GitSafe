@@ -60,6 +60,15 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   since its last successful backup is skipped (`M5-01`–`M5-10`). The signed-in
   screen gained per-repository **Back up** buttons with live phase events and
   completion toasts.
+- **M6 dashboard (0.1.0).** The signed-in screen is now a dashboard: a responsive
+  card grid showing each repository's backup status and last-run time, a
+  search box plus All/Private/Public/Backed-up/Never filters, a live phase
+  progress bar, per-repository and **Back up all** actions, a backup history
+  dialog with reveal-in-folder, and a destination-folder picker backed by
+  `tauri-plugin-dialog` (`M6-01`–`M6-08`). The default destination is
+  `Downloads/GitSafe`, and the dashboard fetches automatically when the cache is
+  empty (first launch or first sign-in), so Refresh is only needed to re-fetch.
+  This completes the `0.1.0` feature set; packaging and release are M9.
 
 ### Notes
 

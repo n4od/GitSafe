@@ -1,11 +1,11 @@
-//! Backup execution commands.
+//! Backup execution and history commands.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use chrono::Utc;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 use ts_rs::TS;
 
 use crate::auth::AuthService;
@@ -52,10 +52,44 @@ pub struct BackupFinished {
     pub error: Option<String>,
 }
 
-/// Starts a local backup for one repository. Returns immediately; progress and
-/// completion arrive as `backup://progress` and `backup://finished` events.
+/// One row of a repository's backup history.
+#[derive(Debug, Clone, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../src/lib/bindings/")]
+pub struct BackupRecord {
+    #[ts(type = "number")]
+    pub id: i64,
+    pub status: String,
+    pub started_at: String,
+    pub finished_at: Option<String>,
+    pub bundle_name: Option<String>,
+    pub bundle_path: Option<String>,
+    #[ts(type = "number | null")]
+    pub size_bytes: Option<i64>,
+    pub sha256: Option<String>,
+    pub error: Option<String>,
+}
+
+impl From<db::models::Backup> for BackupRecord {
+    fn from(backup: db::models::Backup) -> Self {
+        Self {
+            id: backup.id,
+            status: backup.status,
+            started_at: backup.started_at,
+            finished_at: backup.finished_at,
+            bundle_name: backup.bundle_name,
+            bundle_path: backup.bundle_path,
+            size_bytes: backup.size_bytes,
+            sha256: backup.sha256,
+            error: backup.error,
+        }
+    }
+}
+
+/// Starts a local backup for one repository. Progress and completion arrive as
+/// `backup://progress` and `backup://finished` events.
 #[tauri::command]
-pub async fn backup_start(
+pub fn backup_start(
     app: AppHandle,
     auth: State<'_, Arc<AuthService>>,
     database: State<'_, Db>,
@@ -71,7 +105,58 @@ pub async fn backup_start(
         db::repos::get(&conn, github_id)?.ok_or(AppError::NotFound)?
     };
 
-    if should_skip(&database, &repository)? {
+    begin_backup(&app, &database, &manager, &token, repository)
+}
+
+/// Queues every known repository, returning how many were accepted.
+#[tauri::command]
+pub async fn backup_all(
+    app: AppHandle,
+    auth: State<'_, Arc<AuthService>>,
+    database: State<'_, Db>,
+    manager: State<'_, Arc<BackupManager>>,
+) -> Result<u32, AppError> {
+    let token = auth.access_token()?.ok_or(AppError::AuthRequired)?;
+    let database = database.inner().clone();
+    let manager = Arc::clone(&*manager);
+    let repositories = database.with_connection(db::repos::list).await?;
+
+    let mut started = 0_u32;
+    for repository in repositories {
+        if begin_backup(&app, &database, &manager, &token, repository).is_ok() {
+            started += 1;
+        }
+    }
+    Ok(started)
+}
+
+/// Signals a running backup to stop. Returns whether one was found.
+#[tauri::command]
+pub fn backup_cancel(manager: State<'_, Arc<BackupManager>>, github_id: i64) -> bool {
+    manager.cancel(github_id)
+}
+
+/// The backup history for one repository, newest first.
+#[tauri::command]
+pub fn backup_history(
+    database: State<'_, Db>,
+    github_id: i64,
+) -> Result<Vec<BackupRecord>, AppError> {
+    let conn = database.connection()?;
+    let rows = db::backups::list_for_repo(&conn, github_id)?;
+    Ok(rows.into_iter().map(BackupRecord::from).collect())
+}
+
+fn begin_backup(
+    app: &AppHandle,
+    database: &Db,
+    manager: &Arc<BackupManager>,
+    token: &str,
+    repository: db::models::Repository,
+) -> Result<BackupJob, AppError> {
+    let github_id = repository.github_id;
+
+    if should_skip(database, &repository)? {
         let finished = BackupFinished {
             github_id,
             status: "skipped".to_owned(),
@@ -80,7 +165,7 @@ pub async fn backup_start(
             sha256: None,
             error: None,
         };
-        emit_finished(&app, &finished);
+        emit_finished(app, &finished);
         return Ok(BackupJob {
             backup_id: 0,
             github_id,
@@ -89,10 +174,10 @@ pub async fn backup_start(
         });
     }
 
-    let destination = resolve_destination(&app, &database)?;
+    let destination = resolve_destination(app, database)?;
     let cancel = manager.begin(github_id)?;
 
-    let backup_id = match start_row(&database, github_id) {
+    let backup_id = match start_row(database, github_id) {
         Ok(id) => id,
         Err(error) => {
             manager.finish(github_id);
@@ -106,25 +191,24 @@ pub async fn backup_start(
         full_name: repository.full_name.clone(),
         status: "running".to_owned(),
     };
-
     let request = BackupRequest {
         full_name: repository.full_name,
         clone_url: repository.clone_url,
-        token,
+        token: token.to_owned(),
         destination,
     };
 
     tauri::async_runtime::spawn(run_job(
-        app, manager, database, backup_id, github_id, request, cancel,
+        app.clone(),
+        Arc::clone(manager),
+        database.clone(),
+        backup_id,
+        github_id,
+        request,
+        cancel,
     ));
 
     Ok(job)
-}
-
-/// Signals a running backup to stop. Returns whether one was found.
-#[tauri::command]
-pub fn backup_cancel(manager: State<'_, Arc<BackupManager>>, github_id: i64) -> bool {
-    manager.cancel(github_id)
 }
 
 async fn run_job(
@@ -278,9 +362,5 @@ fn resolve_destination(app: &AppHandle, database: &Db) -> Result<PathBuf, AppErr
         }
     }
 
-    let base = app
-        .path()
-        .app_data_dir()
-        .map_err(|error| AppError::Config(format!("cannot resolve the data directory: {error}")))?;
-    Ok(base.join("backups"))
+    crate::paths::default_destination(app)
 }

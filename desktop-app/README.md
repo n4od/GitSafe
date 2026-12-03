@@ -35,7 +35,8 @@ The installers are unsigned, so the OS asks for confirmation on first launch.
 - Signs in with GitHub through the **OAuth device flow** — no client secret is
   shipped or needed.
 - Lists every repository the token can reach.
-- Backs up one repository or all of them as a `git bundle` in a folder you pick.
+- Backs up one repository or all of them as a `git bundle` in
+  `Downloads/GitSafe` (or a folder you pick).
 - Records a SHA-256 for every bundle and keeps per-repository history.
 - Keeps GitHub tokens only in the OS keychain. The webview never touches the
   network.

@@ -8,7 +8,9 @@ function messageOf(error: unknown): string {
 
 /**
  * Reads the cached repositories on mount and refreshes them from GitHub on
- * demand. Nothing hits the network until `refresh` is called.
+ * demand. An empty cache (a fresh install or first sign-in) is filled
+ * automatically, so the dashboard is never empty just because Refresh was not
+ * pressed.
  */
 export function useRepos(enabled: boolean) {
   const [repositories, setRepositories] = useState<RepositoryView[]>([]);
@@ -19,11 +21,26 @@ export function useRepos(enabled: boolean) {
     if (!enabled) return;
 
     let active = true;
+
     void listRepositories()
-      .then((items) => {
+      .then((cached) => {
         if (!active) return;
-        setRepositories(items);
+        setRepositories(cached);
         setError(null);
+        if (cached.length > 0) return;
+
+        // Empty cache: fetch from GitHub without waiting for a click.
+        setLoading(true);
+        return refreshRepositories()
+          .then((fresh) => {
+            if (active) setRepositories(fresh);
+          })
+          .catch((cause: unknown) => {
+            if (active) setError(messageOf(cause));
+          })
+          .finally(() => {
+            if (active) setLoading(false);
+          });
       })
       .catch((cause: unknown) => {
         if (active) setError(messageOf(cause));

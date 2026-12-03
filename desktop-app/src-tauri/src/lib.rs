@@ -14,6 +14,7 @@ pub mod db;
 pub mod error;
 pub mod github;
 pub mod logging;
+pub mod paths;
 pub mod redact;
 pub mod state;
 
@@ -27,6 +28,7 @@ use crate::auth::TokenStore;
 pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .setup(bootstrap)
         .invoke_handler(tauri::generate_handler![
             commands::auth::auth_get_snapshot,
@@ -34,11 +36,18 @@ pub fn run() {
             commands::auth::auth_cancel,
             commands::auth::auth_sign_out,
             commands::auth::auth_refresh,
+            commands::backup::backup_all,
             commands::backup::backup_cancel,
+            commands::backup::backup_history,
             commands::backup::backup_start,
             commands::repos::repos_available,
             commands::repos::repos_list,
+            commands::repos::repos_refresh,
+            commands::repos::repos_set_selected,
+            commands::settings::settings_destination,
+            commands::settings::settings_set_destination,
             commands::system::system_info,
+            commands::system::system_reveal,
         ])
         .run(tauri::generate_context!());
 

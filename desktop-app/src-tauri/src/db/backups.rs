@@ -1,5 +1,7 @@
 //! Backup rows.
 
+use std::collections::HashMap;
+
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::AppError;
@@ -76,6 +78,29 @@ pub fn latest_for_repo(conn: &Connection, github_id: i64) -> Result<Option<Backu
     conn.query_row(&sql, params![github_id], row_to_backup)
         .optional()
         .map_err(db_err)
+}
+
+/// The newest backup per repository, keyed by `github_id`.
+pub fn latest_by_repo(conn: &Connection) -> Result<HashMap<i64, Backup>, AppError> {
+    let sql = format!(
+        "SELECT {COLUMNS} FROM (
+             SELECT *,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY github_id
+                        ORDER BY started_at DESC, id DESC
+                    ) AS rn
+             FROM backups
+         ) WHERE rn = 1"
+    );
+    let mut stmt = conn.prepare(&sql).map_err(db_err)?;
+    let rows = stmt.query_map([], row_to_backup).map_err(db_err)?;
+
+    let mut latest = HashMap::new();
+    for row in rows {
+        let backup = row.map_err(db_err)?;
+        latest.insert(backup.github_id, backup);
+    }
+    Ok(latest)
 }
 
 fn row_to_backup(row: &rusqlite::Row<'_>) -> rusqlite::Result<Backup> {

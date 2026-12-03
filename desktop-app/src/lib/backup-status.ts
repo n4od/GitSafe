@@ -66,3 +66,11 @@ export function worstOf(statuses: readonly BackupStatus[]): BackupStatus {
   }
   return worst ?? "never";
 }
+
+/** Narrows an untrusted status string (for example from a DB row) to the union. */
+export function toBackupStatus(value: string | null | undefined): BackupStatus {
+  if (value && ALL_BACKUP_STATUSES.includes(value as BackupStatus)) {
+    return value as BackupStatus;
+  }
+  return "never";
+}

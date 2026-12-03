@@ -3,4 +3,5 @@
 pub mod auth;
 pub mod backup;
 pub mod repos;
+pub mod settings;
 pub mod system;
