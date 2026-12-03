@@ -14,21 +14,59 @@ pub mod db;
 pub mod error;
 pub mod github;
 pub mod logging;
+pub mod native;
 pub mod paths;
 pub mod redact;
+pub mod scheduler;
+pub mod settings;
 pub mod state;
+pub mod tray;
 
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use tauri::Manager;
+use tauri::{Manager, WindowEvent};
 
 use crate::auth::TokenStore;
 
 /// Starts the desktop application and blocks until the window closes.
 pub fn run() {
     let result = tauri::Builder::default()
+        // Single-instance must be first: a second launch should focus the
+        // existing window before anything else initialises.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .on_window_event(|window, event| {
+            let WindowEvent::CloseRequested { api, .. } = event else {
+                return;
+            };
+            let app = window.app_handle();
+            let Some(shell) = app.try_state::<state::ShellState>() else {
+                return;
+            };
+            if shell.quitting.load(Ordering::Relaxed) {
+                return;
+            }
+            if shell.close_to_tray.load(Ordering::Relaxed) {
+                // Closing the window is not quitting: a backup tool that exits
+                // when its window is dismissed is useless.
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .setup(bootstrap)
         .invoke_handler(tauri::generate_handler![
             commands::auth::auth_get_snapshot,
@@ -44,8 +82,8 @@ pub fn run() {
             commands::repos::repos_list,
             commands::repos::repos_refresh,
             commands::repos::repos_set_selected,
-            commands::settings::settings_destination,
-            commands::settings::settings_set_destination,
+            commands::settings::settings_get,
+            commands::settings::settings_save,
             commands::system::system_info,
             commands::system::system_reveal,
         ])
@@ -70,6 +108,10 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(database.clone());
     tracing::info!(database = %database_path.display(), "database ready");
 
+    let settings = settings::Settings::load(&database)?;
+    app.manage(state::ShellState::new(settings.close_to_tray));
+    app.manage(state::AppState::new());
+
     // Token custody: the OS keychain, or session-only memory when it is not
     // available. Nothing is ever written to disk in the fallback.
     let keyring = auth::KeyringStore::new();
@@ -90,7 +132,6 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     let auth_service = Arc::new(auth::AuthService::new(token_store));
     app.manage(Arc::clone(&auth_service));
-    app.manage(state::AppState::new());
 
     // The GitHub client owns the HTTP connection, ETag cache and rate budget.
     app.manage(github::GitHubClient::new()?);
@@ -111,6 +152,7 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         target_arch = std::env::consts::ARCH,
         client_id_configured = auth::configured_client_id().is_some(),
         scopes = %auth::configured_scopes().join(" "),
+        schedule_enabled = settings.schedule_enabled,
         "gitsafe starting"
     );
 
@@ -119,6 +161,8 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         window.set_focus()?;
     }
 
+    tray::build(app.handle())?;
+
     // Restore a stored sign-in without blocking first paint. The window asks
     // for the snapshot on mount, so it cannot miss the result.
     let handle = app.handle().clone();
@@ -126,14 +170,16 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         auth_service.refresh(&handle).await;
     });
 
+    // The scheduler runs while the app is running; it reads settings each tick.
+    scheduler::spawn(app.handle().clone());
+
     // Retention touches potentially many rows, so it runs after the window is
     // up rather than delaying first paint.
+    let keep = i64::from(settings.retention_per_repo);
     let sweep_db = database.clone();
     tauri::async_runtime::spawn(async move {
         match sweep_db
-            .with_connection(|conn| {
-                db::retention::prune_backups(conn, db::retention::DEFAULT_BACKUP_RETENTION)
-            })
+            .with_connection(move |conn| db::retention::prune_backups(conn, keep))
             .await
         {
             Ok(deleted) => tracing::info!(deleted, "backup retention sweep complete"),

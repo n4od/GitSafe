@@ -5,17 +5,19 @@ use std::sync::Arc;
 
 use chrono::Utc;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use ts_rs::TS;
 
 use crate::auth::AuthService;
 use crate::backup::{self, BackupArtifact, BackupManager, BackupRequest};
 use crate::db::{self, Db};
 use crate::error::AppError;
-use crate::redact;
 
 pub const BACKUP_PROGRESS_EVENT: &str = "backup://progress";
 pub const BACKUP_FINISHED_EVENT: &str = "backup://finished";
+
+/// A scheduled run skips a repository backed up within this window.
+const SCHEDULE_FRESH_HOURS: i64 = 20;
 
 #[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -86,7 +88,7 @@ impl From<db::models::Backup> for BackupRecord {
     }
 }
 
-/// Starts a local backup for one repository. Progress and completion arrive as
+/// Starts a backup for one repository. Progress and completion arrive as
 /// `backup://progress` and `backup://finished` events.
 #[tauri::command]
 pub fn backup_start(
@@ -105,29 +107,18 @@ pub fn backup_start(
         db::repos::get(&conn, github_id)?.ok_or(AppError::NotFound)?
     };
 
-    begin_backup(&app, &database, &manager, &token, repository)
+    begin_backup(&app, &database, &manager, &token, repository, false)
 }
 
 /// Queues every known repository, returning how many were accepted.
 #[tauri::command]
-pub async fn backup_all(
+pub fn backup_all(
     app: AppHandle,
     auth: State<'_, Arc<AuthService>>,
     database: State<'_, Db>,
     manager: State<'_, Arc<BackupManager>>,
 ) -> Result<u32, AppError> {
-    let token = auth.access_token()?.ok_or(AppError::AuthRequired)?;
-    let database = database.inner().clone();
-    let manager = Arc::clone(&*manager);
-    let repositories = database.with_connection(db::repos::list).await?;
-
-    let mut started = 0_u32;
-    for repository in repositories {
-        if begin_backup(&app, &database, &manager, &token, repository).is_ok() {
-            started += 1;
-        }
-    }
-    Ok(started)
+    run_all(&app, &auth, &database, &manager, false)
 }
 
 /// Signals a running backup to stop. Returns whether one was found.
@@ -147,16 +138,50 @@ pub fn backup_history(
     Ok(rows.into_iter().map(BackupRecord::from).collect())
 }
 
+/// Queues a backup for every repository. `scheduled` runs skip fresh or
+/// unchanged repositories; manual runs only skip unchanged ones.
+pub(crate) fn run_all(
+    app: &AppHandle,
+    auth: &Arc<AuthService>,
+    database: &Db,
+    manager: &Arc<BackupManager>,
+    scheduled: bool,
+) -> Result<u32, AppError> {
+    let token = auth.access_token()?.ok_or(AppError::AuthRequired)?;
+    let repositories = {
+        let conn = database.connection()?;
+        db::repos::list(&conn)?
+    };
+
+    let mut started = 0_u32;
+    for repository in repositories {
+        if begin_backup(app, database, manager, &token, repository, scheduled).is_ok() {
+            started += 1;
+        }
+    }
+    Ok(started)
+}
+
+/// Run-all entry point for the tray and the scheduler, which only have an
+/// `AppHandle`.
+pub(crate) fn run_all_from_app(app: &AppHandle, scheduled: bool) -> Result<u32, AppError> {
+    let auth = app.state::<Arc<AuthService>>();
+    let database = app.state::<Db>();
+    let manager = app.state::<Arc<BackupManager>>();
+    run_all(app, &auth, &database, &manager, scheduled)
+}
+
 fn begin_backup(
     app: &AppHandle,
     database: &Db,
     manager: &Arc<BackupManager>,
     token: &str,
     repository: db::models::Repository,
+    scheduled: bool,
 ) -> Result<BackupJob, AppError> {
     let github_id = repository.github_id;
 
-    if should_skip(database, &repository)? {
+    if should_skip(database, &repository, scheduled)? {
         let finished = BackupFinished {
             github_id,
             status: "skipped".to_owned(),
@@ -265,7 +290,7 @@ fn finish(
     };
     let message = error
         .as_ref()
-        .map(|error| redact::redact(&error.to_string()));
+        .map(|error| crate::redact::redact(&error.to_string()));
     let size_bytes = artifact.as_ref().map_or(0, |artifact| {
         i64::try_from(artifact.size_bytes).unwrap_or(0)
     });
@@ -301,9 +326,18 @@ fn finish(
         if let Err(error) = db::backups::finish(&conn, backup_id, &outcome) {
             tracing::warn!(%error, "could not record the backup outcome");
         }
+        let keep = db::settings::get(&conn, "retention_per_repo")
+            .ok()
+            .flatten()
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(db::retention::DEFAULT_BACKUP_RETENTION);
+        if let Err(error) = db::retention::prune_backups(&conn, keep) {
+            tracing::warn!(%error, "could not prune old backups");
+        }
     }
 
     emit_finished(app, &finished);
+    crate::native::notify_backup(app, &finished);
 }
 
 fn emit_finished(app: &AppHandle, finished: &BackupFinished) {
@@ -312,19 +346,18 @@ fn emit_finished(app: &AppHandle, finished: &BackupFinished) {
     }
 }
 
-/// Skips a repository with no pushes since its last successful backup.
-fn should_skip(database: &Db, repository: &db::models::Repository) -> Result<bool, AppError> {
-    let Some(pushed_at) = repository.pushed_at.as_deref() else {
-        return Ok(false);
-    };
-    let Ok(pushed) = chrono::DateTime::parse_from_rfc3339(pushed_at) else {
-        return Ok(false);
-    };
-
+/// Skips a repository with no pushes since its last successful backup, and,
+/// for a scheduled run, one backed up within the last [`SCHEDULE_FRESH_HOURS`].
+fn should_skip(
+    database: &Db,
+    repository: &db::models::Repository,
+    scheduled: bool,
+) -> Result<bool, AppError> {
     let conn = database.connection()?;
     let Some(latest) = db::backups::latest_for_repo(&conn, repository.github_id)? else {
         return Ok(false);
     };
+
     if latest.status != "succeeded" {
         return Ok(false);
     }
@@ -333,6 +366,20 @@ fn should_skip(database: &Db, repository: &db::models::Repository) -> Result<boo
         return Ok(false);
     };
     let Ok(finished) = chrono::DateTime::parse_from_rfc3339(finished_at) else {
+        return Ok(false);
+    };
+
+    if scheduled
+        && Utc::now().signed_duration_since(finished)
+            < chrono::Duration::hours(SCHEDULE_FRESH_HOURS)
+    {
+        return Ok(true);
+    }
+
+    let Some(pushed_at) = repository.pushed_at.as_deref() else {
+        return Ok(false);
+    };
+    let Ok(pushed) = chrono::DateTime::parse_from_rfc3339(pushed_at) else {
         return Ok(false);
     };
 

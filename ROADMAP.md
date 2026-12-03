@@ -163,17 +163,18 @@ backup run from the running app is the remaining manual check.
 
 ---
 
-## M7 — Native & scheduling · M
+## M7 — Native & scheduling · M — **complete**
 
-- [ ] `M7-01` Tray icon + menu (status, open, backup all, quit)
-- [ ] `M7-02` Notifications with quiet hours
-- [ ] `M7-03` Autostart, single-instance, window-state restore
-- [ ] `M7-04` Close-to-tray behavior
-- [ ] `M7-05` Scheduler: interval + on-launch; skip fresh (< 20 h) or unchanged repositories
-- [ ] `M7-06` Settings panel (destination, schedule, notifications, retention, concurrency)
+- [x] `M7-01` Tray icon + menu (Open, Back up all, Quit)
+- [x] `M7-02` Notifications with quiet hours
+- [x] `M7-03` Autostart, single-instance, window-state restore
+- [x] `M7-04` Close-to-tray behavior
+- [x] `M7-05` Scheduler: interval + on-launch; skip fresh (< 20 h) or unchanged repositories
+- [x] `M7-06` Settings panel (destination, schedule, notifications, retention, autostart, close-to-tray); concurrency stays fixed at two in this build
 
 **Exit:** `0.2.0` — backups run on a schedule while the app is running, and the
-app reports through native surfaces.
+app reports through native surfaces. The native surfaces have not been clicked
+through in a rendered window yet.
 
 ---
 

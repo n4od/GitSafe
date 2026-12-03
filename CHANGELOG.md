@@ -75,6 +75,12 @@ _Nothing yet._
   `Downloads/GitSafe`, and the dashboard fetches automatically when the cache is
   empty (first launch or first sign-in), so Refresh is only needed to re-fetch.
   This completes the `0.1.0` feature set; packaging and release are M9.
+- **M7 native & scheduling.** The app now has a tray (Open, Back up all, Quit),
+  OS notifications with quiet hours, autostart, single-instance focus, saved
+  window state and close-to-tray. A background scheduler runs backups on an
+  interval or at launch, skipping repositories backed up in the last 20 hours or
+  with no new pushes, and a Settings panel covers the destination, schedule,
+  notifications, retention, autostart and close-to-tray (`M7-01`–`M7-06`).
 
 ### Notes
 

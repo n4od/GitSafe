@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { FolderCog, RefreshCw, UploadCloud } from "lucide-react";
+import { RefreshCw, Settings as SettingsIcon, UploadCloud } from "lucide-react";
 import { BackupHistoryDialog } from "@/components/dashboard/BackupHistoryDialog";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { RepositoryCard } from "@/components/dashboard/RepositoryCard";
 import { Button } from "@/components/primitives/Button";
 import { Card, CardBody } from "@/components/primitives/Card";
 import { Spinner } from "@/components/primitives/Spinner";
+import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { EmptyState } from "@/components/shell/EmptyState";
-import { useDestination } from "@/hooks/useDestination";
 import { useRepos } from "@/hooks/useRepos";
 import { startAllBackups } from "@/lib/backup-commands";
 import type { RepositoryView } from "@/lib/bindings/RepositoryView";
@@ -17,10 +17,10 @@ import { toast } from "@/stores/toasts";
 
 export function Dashboard() {
   const { repositories, loading, error, refresh } = useRepos(true);
-  const destination = useDestination();
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<RepoScope>("all");
   const [historyRepo, setHistoryRepo] = useState<RepositoryView | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [backingAll, setBackingAll] = useState(false);
 
   // A finished backup changes the last-backup status; reload the cache.
@@ -54,16 +54,6 @@ export function Dashboard() {
       });
   }
 
-  function chooseFolder(): void {
-    void destination.choose().catch((cause: unknown) => {
-      toast(
-        "error",
-        "Could not choose a folder",
-        cause instanceof Error ? cause.message : "Unknown error",
-      );
-    });
-  }
-
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-6">
       <div className="flex flex-wrap items-center gap-2">
@@ -73,11 +63,13 @@ export function Dashboard() {
           <Button
             variant="ghost"
             size="sm"
-            leadingIcon={<FolderCog className="size-3.5" />}
-            onClick={chooseFolder}
-            title={destination.destination}
+            aria-label="Settings"
+            leadingIcon={<SettingsIcon className="size-3.5" />}
+            onClick={() => {
+              setSettingsOpen(true);
+            }}
           >
-            Folder
+            Settings
           </Button>
           <Button
             variant="secondary"
@@ -102,10 +94,6 @@ export function Dashboard() {
           </Button>
         </div>
       </div>
-
-      <p className="truncate text-[11px] text-ink-muted" title={destination.destination}>
-        Backups go to {destination.destination || "…"}
-      </p>
 
       {error ? (
         <Card>
@@ -158,6 +146,14 @@ export function Dashboard() {
           repository={historyRepo}
           onClose={() => {
             setHistoryRepo(null);
+          }}
+        />
+      ) : null}
+
+      {settingsOpen ? (
+        <SettingsPanel
+          onClose={() => {
+            setSettingsOpen(false);
           }}
         />
       ) : null}
