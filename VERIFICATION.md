@@ -14,28 +14,29 @@ An empty table below is not an oversight — it is the current, honest state.
 
 Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 
-| Claim                                          | Status | Evidence                                                                                                                                          |
-| ---------------------------------------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                                                |
-| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 51 passed; 0 failed`                                                                                                            |
-| `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                                                     |
-| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 22 passed (8 files)                                                                                          |
-| The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                                                   |
-| Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                                                       |
-| Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                                                   |
-| The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                                                     |
-| Frontend build and bundle budget               |   ✅   | 89.5 kB gzipped JS, under the 300 kB budget                                                                                                       |
-| GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app                                 |
-| Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                                                           |
-| A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                                                     |
-| Local database persists state                  |   ✅   | 6 database tests: migrations idempotent, repo round-trip + cascade, backup lifecycle, settings, retention                                         |
-| GitHub repository discovery works              |   🟡   | Client tests cover pagination links, ETag cache, rate budget and every error mapping; not yet exercised against the live API from the running app |
-| The backup engine produces a restorable bundle |   ✅   | Integration tests bundle a real local mirror and detect an empty repository                                                                       |
-| The token reaches git only through a header    |   ✅   | Unit test asserts the raw token is absent from git's environment; it is base64 inside `http.extraheader`                                          |
-| Dashboard filters, counts and status           |   ✅   | `repo-selectors` tests cover search, every scope and the counts; the components typecheck                                                         |
-| Backup history dialog and folder picker        |   🟡   | Wired and typechecked; not exercised in a rendered window                                                                                         |
-| A live private-repository backup               |   🟡   | Not yet run from the running app; the git mechanics are covered locally                                                                           |
-| CI is green on Windows, macOS and Linux        |   ⬜   | Pending the first push of `desktop-ci.yml`                                                                                                        |
+| Claim                                          | Status | Evidence                                                                                                          |
+| ---------------------------------------------- | :----: | ----------------------------------------------------------------------------------------------------------------- |
+| A Tauri window opens with the foundation shell |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                |
+| `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 51 passed; 0 failed`                                                                            |
+| `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                     |
+| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 22 passed (8 files)                                                          |
+| The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                   |
+| Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                                       |
+| Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                   |
+| The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                     |
+| Frontend build and bundle budget               |   ✅   | 89.5 kB gzipped JS, under the 300 kB budget                                                                       |
+| GitHub device flow works with no client secret |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app |
+| Tokens are kept only in the OS keychain        |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                           |
+| A revoked or re-pointed token is discarded     |   ✅   | Provenance check and revocation handling in `auth::service`; unit tests cover the store/state                     |
+| Local database persists state                  |   ✅   | 6 database tests: migrations idempotent, repo round-trip + cascade, backup lifecycle, settings, retention         |
+| GitHub repository discovery works              |   ✅   | The dashboard populated from the live API after the auto-fetch fix (user-confirmed)                               |
+| The backup engine produces a restorable bundle |   ✅   | Integration tests bundle a real local mirror and detect an empty repository                                       |
+| The token reaches git only through a header    |   ✅   | Unit test asserts the raw token is absent from git's environment; it is base64 inside `http.extraheader`          |
+| Dashboard filters, counts and status           |   ✅   | `repo-selectors` tests cover search, every scope and the counts; the components typecheck                         |
+| Backup history dialog and folder picker        |   🟡   | Wired and typechecked; not exercised in a rendered window                                                         |
+| A live private-repository backup               |   🟡   | Not yet run from the running app; the git mechanics are covered locally                                           |
+| CI is green on Windows, macOS and Linux        |   ✅   | Desktop CI run 47125182132: frontend, Ubuntu, Windows, macOS (Intel pool) and the dependency audit all green      |
+| The release pipeline produces all installers   |   ✅   | Desktop Release run 47127415430 built Windows, Linux and both macOS targets; `Verify the draft` passed            |
 
 ### Detail
 
@@ -53,22 +54,25 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 - Running that binary wrote
   `%LOCALAPPDATA%\dev.gitsafe.desktop\logs\gitsafe.2026-12-03.log` containing
   `file logging enabled` and `gitsafe starting version="0.1.0"`.
+- Desktop CI (run 47125182132) was green on Ubuntu, Windows and macOS. The macOS
+  leg ran on `macos-15-intel`: GitHub's arm64 pool was cancelling jobs before
+  they acquired a runner, so both macOS targets are built on the separate Intel
+  pool (arm64 cross-compiled).
+- Desktop Release (run 47127415430) built all four targets and `Verify the draft`
+  passed. `desktop-v0.1.0` is a draft containing the six installers and
+  `SHA256SUMS.txt`.
 
 ## What is unproven, on purpose
 
 - **A live private-repository backup has not been run from the app.** The git
   mechanics are covered by local integration tests; the network clone, the UI
   progress and the destination folder still need one real run.
-- **The dashboard has not been seen in a rendered window.** Its filters and
-  counts are unit-tested and it typechecks; the folder picker and history dialog
-  have not been clicked through.
-- **Repository discovery has not been run against the live API from the app.**
-  The client logic is unit-tested; a Refresh in the running app is the next
-  end-to-end check.
+- **The folder picker and backup history dialog have not been independently
+  confirmed.** The dashboard and the live auto-fetch were used.
 - **Interactive browser approval is not automated.** The device-code request and
   the pending poll are smoke-tested, but nothing in the repo completes GitHub's
   approval page.
-- **No releases exist yet.** Nothing has been packaged or installed.
+- **The 0.1.0 release is a draft.** It has not been published or installed yet.
 
 ## How to verify locally
 
