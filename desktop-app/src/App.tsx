@@ -1,16 +1,24 @@
 import { useEffect, useState } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Button } from "@/components/primitives/Button";
+import { Toaster } from "@/components/primitives/Toast";
+import { StatusBar } from "@/components/shell/StatusBar";
 import { TitleBar } from "@/components/shell/TitleBar";
 import { Home } from "@/pages/Home";
+import { KitchenSink } from "@/pages/KitchenSink";
 import type { SystemInfo } from "@/lib/bindings/SystemInfo";
 import { call } from "@/lib/ipc";
+import { navigate, useRoute } from "@/lib/router";
 
 /**
- * Foundation shell: window chrome plus the landing page, with the Rust IPC
- * bridge exercised once at startup so a broken backend is visible immediately.
+ * App shell: window chrome, the routed content region, the status strip and
+ * the global toast region. The Rust IPC bridge is exercised once at startup so
+ * a broken backend is visible immediately.
  */
 export default function App() {
   const [info, setInfo] = useState<SystemInfo | null>(null);
+  const route = useRoute();
+  const gallery = import.meta.env.DEV && route.name === "kitchen-sink";
 
   useEffect(() => {
     let cancelled = false;
@@ -29,17 +37,32 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="flex h-full flex-col bg-surface text-ink">
-        <TitleBar />
+        <TitleBar
+          actions={
+            import.meta.env.DEV ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  navigate(gallery ? "/" : "/kitchen-sink");
+                }}
+              >
+                {gallery ? "Back" : "Gallery"}
+              </Button>
+            ) : null
+          }
+        />
         <main className="min-h-0 flex-1 overflow-auto">
-          <Home info={info} />
+          {gallery ? <KitchenSink /> : <Home info={info} />}
         </main>
-        <footer className="flex h-9 shrink-0 items-center gap-2 border-t border-line bg-chrome px-8 text-[11.5px] text-ink-muted">
-          <span className="tabular-nums">
-            {info
-              ? `GitSafe ${info.app_version} · ${info.os}/${info.arch}`
-              : "GitSafe · connecting to the core…"}
-          </span>
-        </footer>
+        <StatusBar
+          status={{
+            tone: info ? "ok" : "idle",
+            text: info ? "Core connected" : "Connecting to the core…",
+          }}
+          meta={info ? `GitSafe ${info.app_version} · ${info.os}/${info.arch}` : ""}
+        />
+        <Toaster />
       </div>
     </ErrorBoundary>
   );

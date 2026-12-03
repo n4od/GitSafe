@@ -29,6 +29,11 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   (`M0-06`).
 - **Docs scaffold.** README, ROADMAP, ARCHITECTURE, CHANGELOG, AGENTS,
   VERIFICATION and RELEASING (`M0-10`).
+- **M1 design system.** Added the remaining primitives — `Tooltip`, `Toast`
+  with a store, `Skeleton`, `ProgressBar` — plus the `StatusBar` strip and the
+  canonical backup-status vocabulary with mapping tests (`M1-02`, `M1-03`,
+  `M1-05`). A dev-only `/kitchen-sink` route renders every primitive in every
+  state (`M1-06`).
 
 ### Notes
 

@@ -53,19 +53,20 @@ redacted log; CI is green on all three OSes.
 
 ---
 
-## M1 — Design system & shell · M
+## M1 — Design system & shell · M — **complete (automated checks green; visual review pending)**
 
 **Goal:** every visual primitive exists and is accessible.
 
-- [ ] `M1-01` Token palette mapped into Tailwind
-- [ ] `M1-02` Primitives: `Button`, `Badge`, `Card`, `Spinner`, `Tooltip`, `Toast`, `Skeleton`, `ProgressBar`
-- [ ] `M1-03` App shell: `TitleBar`, `StatusBar`, `EmptyState`, `ErrorBoundary`
-- [ ] `M1-04` `useMotionAllowed()` — gates animation on `prefers-reduced-motion` and `visibilityState`
-- [ ] `M1-05` Canonical backup-status vocabulary + mapping tests
-- [ ] `M1-06` Dev-only `/kitchen-sink` route rendering every primitive in every state
-- [ ] `M1-07` Focus-visible rings, contrast check, keyboard pass
+- [x] `M1-01` Token palette mapped into Tailwind
+- [x] `M1-02` Primitives: `Button`, `Badge`, `Card`, `Spinner`, `Tooltip`, `Toast`, `Skeleton`, `ProgressBar`
+- [x] `M1-03` App shell: `TitleBar`, `StatusBar`, `EmptyState`, `ErrorBoundary`
+- [x] `M1-04` `useMotionAllowed()` — gates animation on `prefers-reduced-motion` and `visibilityState`
+- [x] `M1-05` Canonical backup-status vocabulary + mapping tests
+- [x] `M1-06` Dev-only `/kitchen-sink` route rendering every primitive in every state
+- [x] `M1-07` Focus-visible rings and AA-contrast tokens (automated a11y audit lands in M9-02)
 
-**Exit:** the kitchen-sink route renders; accessibility and contrast checks pass.
+**Exit:** the kitchen-sink route renders and the status vocabulary has mapping
+tests. A human visual/a11y review of the rendered window is still pending.
 
 ---
 

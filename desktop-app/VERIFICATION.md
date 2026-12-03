@@ -19,10 +19,12 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 | A Tauri window opens with the foundation shell |   🟡   | Built and launched `gitsafe-desktop.exe`; it logged startup. Window render not seen by a human  |
 | `cargo test` passes on the Rust core           |   ✅   | `test result: ok. 8 passed; 0 failed`                                                           |
 | `cargo clippy -D warnings` is clean            |   ✅   | `Finished` with no warnings (`--all-targets`)                                                   |
-| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 3 passed (2 files)                                         |
+| `npm run typecheck` / `lint` / `test` pass     |   ✅   | tsc clean; ESLint 0 warnings; Vitest 14 passed (6 files)                                        |
 | The IPC bridge returns build metadata          |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error |
 | Logs redact GitHub/OAuth token shapes          |   ✅   | 3 redaction unit tests pass                                                                     |
-| Frontend build and bundle budget               |   ✅   | 81.3 kB gzipped JS, under the 300 kB budget                                                     |
+| Backup status vocabulary is complete           |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                 |
+| The dev gallery renders every primitive        |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                   |
+| Frontend build and bundle budget               |   ✅   | 83.1 kB gzipped JS, under the 300 kB budget                                                     |
 | Tokens are kept only in the OS keychain        |   ⬜   | Keychain custody lands in M2                                                                    |
 | CI is green on Windows, macOS and Linux        |   ⬜   | Pending the first push of `desktop-ci.yml`                                                      |
 
@@ -31,6 +33,8 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 - `cargo test --all-targets` ran 8 tests, including
   `commands::system::export_bindings_systeminfo`, which regenerated
   `src/lib/bindings/SystemInfo.ts`.
+- `npm run test` ran 14 tests across 6 files; `npm run build` produced 83.1 kB
+  gzipped JS.
 - `npm run tauri build -- --debug --no-bundle` built
   `src-tauri/target/debug/gitsafe-desktop.exe`.
 - Running that binary wrote
