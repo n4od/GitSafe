@@ -9,6 +9,7 @@
 
 pub mod auth;
 pub mod commands;
+pub mod db;
 pub mod error;
 pub mod github;
 pub mod logging;
@@ -46,6 +47,14 @@ pub fn run() {
 /// Wires the process together and shows the window.
 fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     logging::init(app.handle())?;
+
+    // Durable local state: settings, the repository cache and backup history.
+    let data_directory = app.path().app_data_dir()?;
+    std::fs::create_dir_all(&data_directory)?;
+    let database_path = data_directory.join("gitsafe.db");
+    let database = db::Db::open(&database_path)?;
+    app.manage(database.clone());
+    tracing::info!(database = %database_path.display(), "database ready");
 
     // Token custody: the OS keychain, or session-only memory when it is not
     // available. Nothing is ever written to disk in the fallback.
@@ -88,6 +97,21 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     tauri::async_runtime::spawn(async move {
         auth_service.refresh(&handle).await;
+    });
+
+    // Retention touches potentially many rows, so it runs after the window is
+    // up rather than delaying first paint.
+    let sweep_db = database.clone();
+    tauri::async_runtime::spawn(async move {
+        match sweep_db
+            .with_connection(|conn| {
+                db::retention::prune_backups(conn, db::retention::DEFAULT_BACKUP_RETENTION)
+            })
+            .await
+        {
+            Ok(deleted) => tracing::info!(deleted, "backup retention sweep complete"),
+            Err(error) => tracing::warn!(%error, "backup retention sweep failed"),
+        }
     });
 
     Ok(())

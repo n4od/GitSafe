@@ -90,18 +90,18 @@ need one in a later milestone).
 
 ---
 
-## M3 — Persistence · M
+## M3 — Persistence · M — **complete**
 
 **Goal:** durable local state with a schema that can evolve.
 
-- [ ] `M3-01` `rusqlite` (bundled), single `Mutex<Connection>`, WAL, `PRAGMA foreign_keys = ON`
-- [ ] `M3-02` Hand-rolled migrations: `include_str!`, `unchecked_transaction`, `schema_migrations` ledger, idempotent on every launch
-- [ ] `M3-03` Tables: `meta`, `accounts`, `repositories`, `backups`, `settings`
-- [ ] `M3-04` DAOs for repositories, backups and settings
-- [ ] `M3-05` Retention sweep (old backup rows + files), separate from migrations
+- [x] `M3-01` `rusqlite` (bundled), single `Mutex<Connection>`, WAL, `PRAGMA foreign_keys = ON`
+- [x] `M3-02` Hand-rolled migrations: `include_str!`, transaction, `schema_migrations` ledger, idempotent on every launch
+- [x] `M3-03` Tables: `meta`, `accounts`, `repositories`, `backups`, `settings`
+- [x] `M3-04` DAOs for repositories, backups and settings
+- [x] `M3-05` Retention sweep for old backup rows, separate from migrations (bundle-file deletion belongs to the backup engine in M5)
 
 **Exit:** a fresh launch creates the schema; a second launch skips applied
-migrations; DAO tests pass.
+migrations; DAO tests pass (6 database tests).
 
 ---
 

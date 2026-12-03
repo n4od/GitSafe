@@ -40,6 +40,11 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   token records the client id that minted it, so repointing the app discards it,
   and it is re-validated at startup (`M2-02`–`M2-07`). `AuthPanel`,
   `DeviceCodeCard` and sign-out complete the surface (`M2-08`).
+- **M3 SQLite persistence.** One `rusqlite` (bundled) database behind a mutex,
+  with WAL, `foreign_keys`, and hand-rolled append-only migrations tracked in a
+  `schema_migrations` ledger. Schema: `meta`, `accounts`, `repositories`,
+  `backups`, `settings`. DAOs for repositories, backups and settings, plus a
+  per-repository retention sweep (`M3-01`–`M3-05`).
 
 ### Notes
 
