@@ -76,10 +76,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          # GitHub's arm64 macOS pool is capacity-constrained and cancels jobs
+          # before they get a runner. The Intel pool is separate, so both macOS
+          # targets are built there (arm64 is cross-compiled).
+          - platform: macos-15-intel
             args: "--target aarch64-apple-darwin"
             slug: macos-arm64
-          - platform: macos-latest
+          - platform: macos-15-intel
             args: "--target x86_64-apple-darwin"
             slug: macos-x64
           - platform: ubuntu-22.04
@@ -114,7 +117,7 @@ jobs:
         with:
           toolchain: 1.95.0
           components: rustfmt, clippy
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -177,7 +180,7 @@ jobs:
               find_one 'the AppImage' 'src-tauri/target/release/bundle/appimage/*.AppImage'
               cp "$FOUND" "release-assets/GitSafe-${{ matrix.slug }}.AppImage"
               ;;
-            macos-latest)
+            macos-15-intel)
               target="${{ matrix.args }}"
               target="${target#--target }"
               find_one 'the .dmg' "src-tauri/target/${target}/release/bundle/dmg/*.dmg"
