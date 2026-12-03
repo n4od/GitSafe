@@ -1,6 +1,6 @@
 [package]
 name = "gitsafe-desktop"
-version = "0.2.5"
+version = "0.2.6"
 description = "Local-first GitHub repository backup"
 license = "MIT"
 edition = "2021"

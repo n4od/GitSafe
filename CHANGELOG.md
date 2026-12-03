@@ -18,6 +18,25 @@ _Nothing yet._
 
 ---
 
+## [0.2.6] — 2026-12-03
+
+### Added
+
+- **Dark theme.** A second full theme beside the light identity, switchable as
+  System / Light / Dark from a menu in the title bar. The choice is applied
+  before first paint (no flash), follows the OS while set to System, survives a
+  restart, and syncs the native window chrome. Dark surfaces gain depth from
+  raised greys and hairline borders rather than shadows, and the local-archive
+  panel becomes an elevated, coral-tinted focal card.
+
+### Changed
+
+- Repository monogram tints, card and button shadows, the tooltip and avatar
+  contrast, and the active filter chip now derive from theme tokens, so both
+  themes share one palette definition in `src/styles/tokens.css`.
+
+---
+
 ## [0.2.5] — 2026-12-03
 
 ### Added
