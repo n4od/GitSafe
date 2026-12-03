@@ -14,6 +14,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
+_Nothing yet._
+
+---
+
+## [0.2.0] — 2026-12-03
+
 ### Added
 
 - **M7 native & scheduling.** The app now has a tray (Open, Back up all, Quit),
