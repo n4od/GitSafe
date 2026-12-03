@@ -190,6 +190,36 @@ jobs:
 
           ls -l release-assets
 
+      # Portable builds: the installer and a run-in-place archive are both
+      # published, so people can use GitSafe without installing it.
+      - name: Package the portable build (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force portable | Out-Null
+          Copy-Item src-tauri/target/release/gitsafe-desktop.exe portable/
+          @"
+          GitSafe Desktop portable
+          ========================
+          Run gitsafe-desktop.exe. Nothing is installed; state lives in
+          %APPDATA%\dev.gitsafe.desktop and tokens in Windows Credential Manager.
+          Microsoft Edge WebView2 Runtime is required (preinstalled on Windows 11).
+          "@ | Set-Content -Encoding utf8 portable/README.txt
+          Compress-Archive -Path portable/* -DestinationPath release-assets/GitSafe-windows-x64-portable.zip -Force
+          ls -l release-assets
+
+      - name: Package the portable build (macOS)
+        if: startsWith(matrix.platform, 'macos')
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ matrix.args }}"
+          target="${target#--target }"
+          mkdir -p portable
+          cp -R "src-tauri/target/${target}/release/bundle/macos/GitSafe.app" portable/
+          tar -czf "release-assets/GitSafe-${{ matrix.slug }}-portable.tar.gz" -C portable GitSafe.app
+          ls -l release-assets
+
       - name: Upload the release assets
         shell: bash
         working-directory: .
@@ -215,8 +245,11 @@ jobs:
           for name in \
             GitSafe-windows-x64-setup.exe \
             GitSafe-windows-x64.msi \
+            GitSafe-windows-x64-portable.zip \
             GitSafe-macos-arm64.dmg \
             GitSafe-macos-x64.dmg \
+            GitSafe-macos-arm64-portable.tar.gz \
+            GitSafe-macos-x64-portable.tar.gz \
             GitSafe-linux-x64.deb \
             GitSafe-linux-x64.AppImage
           do

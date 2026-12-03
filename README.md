@@ -22,12 +22,12 @@ Tauri 2 + Rust core, React 19 frontend.
 Every release is built from a `desktop-v*` tag, and these links always point at
 the newest one (every asset name is version-less):
 
-| Platform                  | Installer                                                                                                                                                                                            |
-| :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Windows 10/11** (x64)   | [`.exe` (NSIS)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-windows-x64-setup.exe) · [`.msi`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-windows-x64.msi) |
-| **macOS** (Apple Silicon) | [`.dmg`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-arm64.dmg)                                                                                                           |
-| **macOS** (Intel)         | [`.dmg`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-x64.dmg)                                                                                                             |
-| **Linux** (x64)           | [`.deb`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-linux-x64.deb) · [`.AppImage`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-linux-x64.AppImage)        |
+| Platform                  | Installer                                                                                                                                                                                                                                                                                                             |
+| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Windows 10/11** (x64)   | [`.exe` (NSIS)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-windows-x64-setup.exe) · [`.msi`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-windows-x64.msi) · [`.zip` (portable)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-windows-x64-portable.zip) |
+| **macOS** (Apple Silicon) | [`.dmg`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-arm64.dmg) · [`.tar.gz` (portable)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-arm64-portable.tar.gz)                                                                                                     |
+| **macOS** (Intel)         | [`.dmg`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-x64.dmg) · [`.tar.gz` (portable)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-macos-x64-portable.tar.gz)                                                                                                         |
+| **Linux** (x64)           | [`.deb`](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-linux-x64.deb) · [`.AppImage` (portable)](https://github.com/n4od/GitSafe/releases/latest/download/GitSafe-linux-x64.AppImage)                                                                                                              |
 
 The installers are unsigned, so the OS asks for confirmation on first launch.
 
