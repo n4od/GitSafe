@@ -59,8 +59,8 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
   they acquired a runner, so both macOS targets are built on the separate Intel
   pool (arm64 cross-compiled).
 - Desktop Release (run 47127415430) built all four targets and `Verify the draft`
-  passed. `desktop-v0.1.0` is a draft containing the six installers and
-  `SHA256SUMS.txt`.
+  passed. `desktop-v0.1.0` is published and contains the six installers and
+  `SHA256SUMS.txt`; the Windows installer's hash was re-checked after publishing.
 
 ## What is unproven, on purpose
 
@@ -72,7 +72,9 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 - **Interactive browser approval is not automated.** The device-code request and
   the pending poll are smoke-tested, but nothing in the repo completes GitHub's
   approval page.
-- **The 0.1.0 release is a draft.** It has not been published or installed yet.
+- **The 0.1.0 installers have not been run from the release.** The release itself
+  is published and the download links were verified, but nobody has installed it
+  from the release on a clean machine.
 
 ## How to verify locally
 

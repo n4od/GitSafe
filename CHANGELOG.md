@@ -14,6 +14,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
+_Nothing yet._
+
+---
+
+## [0.1.0] — 2026-12-03
+
 ### Added
 
 - **M0 foundation.** A Tauri 2 + React 19 desktop app: a window that opens and
