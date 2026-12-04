@@ -14,6 +14,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
+_Nothing yet._
+
+---
+
+## [0.2.8] — 2026-12-04
+
 ### Added
 
 - **README banner and product shot.** A new hero banner and a real app
