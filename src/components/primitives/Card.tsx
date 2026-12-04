@@ -5,7 +5,7 @@ export function Card({ className, children, ...rest }: ComponentPropsWithRef<"di
   return (
     <div
       className={cn(
-        "rounded-card border border-line bg-raised shadow-[0_1px_2px_rgba(20,22,26,0.04)] dark:shadow-none",
+        "rounded-card bg-raised shadow-[0_1px_2px_rgba(20,22,26,0.04)] dark:shadow-none",
         className,
       )}
       {...rest}

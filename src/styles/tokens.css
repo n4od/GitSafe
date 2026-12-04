@@ -17,7 +17,7 @@
 
 @theme {
   /* Surfaces */
-  --color-surface: #f6f7f9;
+  --color-surface: #f3f5f9;
   --color-raised: #ffffff;
   --color-overlay: #eef0f4;
   --color-line: #e8eaef;
@@ -108,12 +108,12 @@
  * without touching component markup.
  */
 :root[data-theme="dark"] {
-  --color-surface: #101217;
-  --color-raised: #181b22;
-  --color-overlay: #232833;
-  --color-line: #242835;
-  --color-line-strong: #343a4a;
-  --color-chrome: #14171d;
+  --color-surface: #0e1015;
+  --color-raised: #1a1e27;
+  --color-overlay: #252b36;
+  --color-line: #232833;
+  --color-line-strong: #333a48;
+  --color-chrome: #121419;
 
   --color-ink: #eceef3;
   --color-ink-soft: #a6acba;
@@ -129,8 +129,8 @@
   --color-idle: #7c8494;
 
   /* Elevated focal card, deliberately lighter than the canvas. */
-  --color-panel: #1c212b;
-  --color-panel-2: #2a3140;
+  --color-panel: #212734;
+  --color-panel-2: #2c3443;
 
   --tint-1-bg: #3a2019;
   --tint-1-fg: #ff8f77;

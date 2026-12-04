@@ -11,7 +11,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
       {icon ? (
-        <div className="grid size-10 place-items-center rounded-card border border-line bg-raised text-ink-muted">
+        <div className="grid size-10 place-items-center rounded-card bg-raised text-ink-muted">
           {icon}
         </div>
       ) : null}

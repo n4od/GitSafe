@@ -165,7 +165,7 @@ export function Dashboard() {
                   description="Try a different search or filter."
                 />
               ) : (
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {visible.map((repository) => (
                     <RepositoryCard
                       key={repository.githubId}
@@ -180,7 +180,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      <aside className="flex min-h-0 flex-col gap-6 overflow-y-auto border-l border-line bg-raised px-6 py-6">
+      <aside className="flex min-h-0 flex-col gap-6 overflow-y-auto bg-raised px-6 py-6">
         <ArchiveCard
           destination={settings?.destination ?? null}
           total={repositories.length}
@@ -214,7 +214,7 @@ function ArchiveCard({
   const percent = total > 0 ? Math.round((backedUp / total) * 100) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-card border border-white/10 bg-panel p-5 text-white shadow-[0_20px_40px_-24px_rgba(20,22,26,0.6)] dark:shadow-none">
+    <div className="relative overflow-hidden rounded-card bg-panel p-5 text-white shadow-[0_20px_40px_-24px_rgba(20,22,26,0.6)] dark:shadow-none">
       <div
         className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full bg-accent/50 blur-3xl dark:bg-accent/35"
         aria-hidden="true"
@@ -264,7 +264,7 @@ function ActivitySection({ items }: { items: RepositoryView[] }) {
             return (
               <div
                 key={repository.githubId}
-                className="flex items-start gap-2.5 border-t border-line py-3 first:border-t-0 first:pt-0"
+                className="flex items-start gap-2.5 py-3 first:pt-0"
               >
                 <span
                   className={cn("mt-1.5 size-2 shrink-0 rounded-full", TONE_DOT[tone])}
@@ -306,7 +306,7 @@ function NextRunCard({ settings }: { settings: SettingsView | null }) {
   }
 
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className="rounded-card bg-surface p-4">
       <div className="flex items-start gap-3">
         <CalendarClock
           className="mt-0.5 size-4 shrink-0 text-ink-muted"

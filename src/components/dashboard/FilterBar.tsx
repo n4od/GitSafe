@@ -30,11 +30,11 @@ export function FilterBar({ query, scope, counts, onQuery, onScope }: FilterBarP
             aria-pressed={active}
             onClick={() => onScope(item)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
               active
-                ? "border-ink bg-ink text-surface"
-                : "border-line bg-raised text-ink-soft hover:bg-overlay hover:text-ink",
+                ? "bg-ink text-surface"
+                : "bg-raised text-ink-soft hover:bg-overlay hover:text-ink",
             )}
           >
             {LABELS[item]}
@@ -61,7 +61,7 @@ export function FilterBar({ query, scope, counts, onQuery, onScope }: FilterBarP
           onChange={(event) => onQuery(event.target.value)}
           placeholder="Find a repository..."
           aria-label="Filter repositories"
-          className="h-9 w-56 rounded-control border border-line bg-raised pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="h-9 w-56 rounded-control bg-raised pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
       </div>
     </div>

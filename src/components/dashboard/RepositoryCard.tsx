@@ -57,7 +57,7 @@ export function RepositoryCard({ repository, onHistory }: RepositoryCardProps) {
   }
 
   return (
-    <Card className="border-0 p-[18px] shadow-[0_2px_10px_-4px_rgba(20,22,26,0.12)] transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(20,22,26,0.22)] dark:border dark:border-line dark:shadow-none dark:hover:border-line-strong">
+    <Card className="border-0 p-[18px] shadow-[0_2px_10px_-4px_rgba(20,22,26,0.12)] transition-shadow duration-200 hover:shadow-[0_14px_30px_-14px_rgba(20,22,26,0.22)] dark:shadow-none">
       <div className="flex items-center gap-3">
         <div
           className="grid size-9 shrink-0 place-items-center rounded-[11px] font-mono text-[12px] font-semibold"
