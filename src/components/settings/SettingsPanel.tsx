@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { FolderOpen, X } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
-import { Card, CardBody, CardHeader } from "@/components/primitives/Card";
+import { Card, CardBody, CardFooter, CardHeader } from "@/components/primitives/Card";
+import { ProgressBar } from "@/components/primitives/ProgressBar";
 import { Spinner } from "@/components/primitives/Spinner";
 import type { SettingsView } from "@/lib/bindings/SettingsView";
 import { chooseFolder, getSettings, saveSettings } from "@/lib/settings-commands";
@@ -20,6 +21,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const version = useUpdateStore((store) => store.version);
   const phase = useUpdateStore((store) => store.phase);
   const available = useUpdateStore((store) => store.available);
+  const progress = useUpdateStore((store) => store.progress);
+  const installing = useUpdateStore((store) => store.installing);
   const updateError = useUpdateStore((store) => store.error);
   const retryable = useUpdateStore((store) => store.retryable);
   const check = useUpdateStore((store) => store.check);
@@ -74,6 +77,13 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       });
   }
 
+  // Only meaningful once `Content-Length` is known; otherwise the UI says
+  // "Downloading..." without inventing a number.
+  const percent =
+    progress && progress.total && progress.total > 0
+      ? Math.min(100, Math.round((progress.downloaded / progress.total) * 100))
+      : null;
+
   return (
     <div
       className="fixed inset-0 z-40 grid place-items-center bg-black/50 p-6"
@@ -81,7 +91,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="Settings"
     >
-      <Card className="max-h-[85vh] w-full max-w-lg overflow-hidden">
+      <Card className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden">
         <CardHeader>
           <span className="text-xs font-medium text-ink-soft">Settings</span>
           <Button
@@ -94,7 +104,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             <X className="size-3.5" />
           </Button>
         </CardHeader>
-        <CardBody className="max-h-[70vh] space-y-4 overflow-auto text-xs">
+        <CardBody className="min-h-0 flex-1 space-y-4 overflow-auto text-xs">
           {draft === null ? (
             <div className="flex items-center gap-2 text-ink-muted">
               <Spinner className="size-3.5" />
@@ -213,16 +223,40 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 <div className="text-[11px] font-medium text-ink-soft">Updates</div>
                 <p className="text-[12px] text-ink">
                   Version <span className="font-mono">{version ?? "-"}</span>
-                  {phase === "installing"
-                    ? " - downloading and installing; the app will restart."
-                    : phase === "checking"
-                      ? " - checking..."
-                      : phase === "current"
-                        ? " - up to date."
-                        : phase === "available" && available
-                          ? ` - ${available.version} is available.`
-                          : null}
+                  {phase === "checking"
+                    ? " - checking..."
+                    : phase === "current"
+                      ? " - up to date."
+                      : phase === "available" && available
+                        ? ` - ${available.version} is available.`
+                        : null}
                 </p>
+
+                {phase === "installing" ? (
+                  installing ? (
+                    <p className="flex items-center gap-2 text-[12px] text-ink">
+                      <Spinner className="size-3.5" />
+                      Installing {available?.version ?? "the update"} — the app will
+                      restart.
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <p className="text-[12px] text-ink">
+                        Downloading {available?.version ?? "the update"}
+                        {percent === null ? "…" : ` — ${percent}%`}
+                      </p>
+                      {percent === null ? null : (
+                        <ProgressBar
+                          value={progress?.downloaded ?? 0}
+                          max={progress?.total ?? 100}
+                          label="Update download progress"
+                          className="h-1.5"
+                        />
+                      )}
+                    </div>
+                  )
+                ) : null}
+
                 {updateError ? (
                   <p role="alert" className="text-[11px] text-bad">
                     {updateError}
@@ -259,18 +293,19 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 Two backups run at a time. Scheduled runs skip repositories backed up in
                 the last 20 hours.
               </p>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <Button variant="ghost" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button variant="primary" loading={saving} onClick={save}>
-                  Save
-                </Button>
-              </div>
             </>
           )}
         </CardBody>
+        {draft !== null ? (
+          <CardFooter>
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="primary" loading={saving} onClick={save}>
+              Save
+            </Button>
+          </CardFooter>
+        ) : null}
       </Card>
     </div>
   );

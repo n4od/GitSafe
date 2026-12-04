@@ -14,7 +14,18 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **Update download progress.** Settings now shows a determinate progress bar
+  (bytes received over `Content-Length`) while an update downloads, then switches
+  to a spinner and "Installing… the app will restart" once the payload is
+  verified and the installer takes over.
+
+### Fixed
+
+- **Settings actions stay visible.** Cancel and Save are pinned to the bottom of
+  the dialog instead of scrolling away with the fields, so a long Settings list no
+  longer hides them below the fold.
 
 ---
 

@@ -37,3 +37,21 @@ export function CardBody({ className, children, ...rest }: ComponentPropsWithRef
     </div>
   );
 }
+
+export function CardFooter({
+  className,
+  children,
+  ...rest
+}: ComponentPropsWithRef<"div">) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-end gap-2 border-t border-line px-4 py-3",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+}

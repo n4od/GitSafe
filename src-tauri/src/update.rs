@@ -18,6 +18,17 @@ use crate::error::AppError;
 /// Emitted when a check finds a newer release.
 pub const UPDATE_AVAILABLE_EVENT: &str = "update://available";
 
+/// Emitted while an update downloads, with bytes received so far.
+pub const UPDATE_PROGRESS_EVENT: &str = "update://progress";
+
+/// Emitted once the download is verified and the installer takes over.
+pub const UPDATE_INSTALLING_EVENT: &str = "update://installing";
+
+/// How many bytes must arrive between progress events. The download callback
+/// fires once per network chunk, which for a large installer is thousands of
+/// times; reporting every one would flood the IPC.
+const PROGRESS_STEP: u64 = 256 * 1024;
+
 /// What a check found, shaped for the frontend.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -29,6 +40,21 @@ pub struct UpdateInfo {
     pub notes: Option<String>,
     /// The release's own `pub_date`, passed through unchanged.
     pub date: Option<String>,
+}
+
+/// How far an update download has got, shaped for the frontend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../src/lib/bindings/")]
+pub struct UpdateProgress {
+    /// Bytes received so far.
+    #[ts(type = "number")]
+    pub downloaded: u64,
+    /// The payload's size as sent in `Content-Length`, when the server gave one.
+    /// `None` means the UI should show that something is happening, not a
+    /// percentage it cannot honestly compute.
+    #[ts(type = "number | null")]
+    pub total: Option<u64>,
 }
 
 /// The most recent check result.
@@ -113,10 +139,33 @@ pub async fn install(app: &AppHandle) -> Result<(), AppError> {
         .map_err(AppError::update_install)?
         .ok_or_else(|| AppError::Config("there is no newer release to install".to_owned()))?;
 
-    // Progress callbacks ignored on purpose: one small installer, and the UI
-    // already shows that an install is in flight.
+    // Report every `PROGRESS_STEP` bytes, plus the first chunk and the final
+    // one, so the bar starts moving at once and reaches 100%.
+    let mut downloaded: u64 = 0;
+    let mut reported: u64 = 0;
+
     update
-        .download_and_install(|_, _| {}, || {})
+        .download_and_install(
+            |chunk_length, total| {
+                downloaded = downloaded.saturating_add(chunk_length as u64);
+                let finished = total.is_some_and(|total| downloaded >= total);
+                if reported == 0 || downloaded.saturating_sub(reported) >= PROGRESS_STEP || finished
+                {
+                    reported = downloaded;
+                    let progress = UpdateProgress { downloaded, total };
+                    if let Err(error) = app.emit(UPDATE_PROGRESS_EVENT, &progress) {
+                        tracing::warn!(%error, "could not emit update progress");
+                    }
+                }
+            },
+            || {
+                // The bytes are verified before this runs; the installer is about
+                // to take over. Tell the UI the download is done.
+                if let Err(error) = app.emit(UPDATE_INSTALLING_EVENT, ()) {
+                    tracing::warn!(%error, "could not emit the installing event");
+                }
+            },
+        )
         .await
         .map_err(AppError::update_install)?;
 

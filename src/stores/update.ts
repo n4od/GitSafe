@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { UpdateInfo } from "@/lib/bindings/UpdateInfo";
+import type { UpdateProgress } from "@/lib/bindings/UpdateProgress";
 import { toGitSafeError } from "@/lib/errors";
 import { appVersion, checkForUpdate, installUpdate } from "@/lib/update-commands";
 import { toast } from "@/stores/toasts";
@@ -16,11 +17,17 @@ interface UpdateState {
   phase: UpdatePhase;
   /** A newer release, when `phase` is `available`. */
   available: UpdateInfo | null;
+  /** Download progress while `phase` is `installing`. */
+  progress: UpdateProgress | null;
+  /** True once the download is verified and the installer is taking over. */
+  installing: boolean;
   error: string | null;
   retryable: boolean;
 
   loadVersion: () => Promise<void>;
   announce: (info: UpdateInfo) => void;
+  reportProgress: (progress: UpdateProgress) => void;
+  markInstalling: () => void;
   check: () => Promise<void>;
   install: () => Promise<void>;
 }
@@ -29,6 +36,8 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   version: null,
   phase: "idle",
   available: null,
+  progress: null,
+  installing: false,
   error: null,
   retryable: false,
 
@@ -47,6 +56,17 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
     if (phase === "available" && available?.version === info.version) return;
     set({ phase: "available", available: info, error: null });
     toast("info", `Version ${info.version} is available`, "Open Settings to install it.");
+  },
+
+  reportProgress: (progress) => {
+    // Ignore a late chunk from an attempt that already ended.
+    if (get().phase !== "installing") return;
+    set({ progress });
+  },
+
+  markInstalling: () => {
+    if (get().phase !== "installing") return;
+    set({ installing: true });
   },
 
   check: async () => {
@@ -71,17 +91,23 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
 
   install: async () => {
-    set({ phase: "installing", error: null });
+    set({ phase: "installing", error: null, progress: null, installing: false });
     try {
       await installUpdate();
       // Reaching here means the process did not go away, which is not what a
       // successful install looks like: on Windows the installer takes the app
       // down during the call, and elsewhere the backend restarts it. Put the
-      // button back rather than pretend something happened.
-      set({ phase: "available" });
+      // offer back rather than pretend something happened.
+      set({ phase: "available", progress: null, installing: false });
     } catch (cause) {
       const error = toGitSafeError(cause);
-      set({ phase: "available", error: error.message, retryable: error.retryable });
+      set({
+        phase: "available",
+        error: error.message,
+        retryable: error.retryable,
+        progress: null,
+        installing: false,
+      });
     }
   },
 }));
