@@ -18,6 +18,17 @@ _Nothing yet._
 
 ---
 
+## [0.2.11] — 2026-12-04
+
+### Changed
+
+- **Maintenance release.** No user-facing changes. Cut to verify in-app
+  auto-update with the new progress UI: `0.2.10` is installed by hand, and an
+  installed copy of it should show a download progress bar as it installs this
+  one.
+
+---
+
 ## [0.2.10] — 2026-12-04
 
 ### Added
