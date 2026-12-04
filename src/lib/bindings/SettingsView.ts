@@ -4,4 +4,4 @@
  * The settings shape the frontend sees. `destination` is resolved to the
  * default when the stored value is empty.
  */
-export type SettingsView = { destination: string, scheduleEnabled: boolean, scheduleIntervalHours: number, backupOnLaunch: boolean, notificationsEnabled: boolean, quietHoursFrom: number, quietHoursTo: number, retentionPerRepo: number, closeToTray: boolean, autostart: boolean, };
+export type SettingsView = { destination: string, scheduleEnabled: boolean, scheduleIntervalHours: number, backupOnLaunch: boolean, notificationsEnabled: boolean, quietHoursFrom: number, quietHoursTo: number, retentionPerRepo: number, closeToTray: boolean, autostart: boolean, checkUpdatesOnLaunch: boolean, };

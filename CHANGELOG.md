@@ -19,6 +19,10 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 - **README banner and product shot.** A new hero banner and a real app
   screenshot, plus a GitHub social-preview card, under `docs/images/`. The README
   now opens with the banner and shows the dashboard under "What it looks like".
+- **Auto-update.** The app can check for, download and install newer releases
+  through `tauri-plugin-updater`, gated by a "Check for updates when the app
+  starts" setting. The release workflow signs each platform's update payload and
+  publishes a merged `latest.json`.
 
 ### Removed
 

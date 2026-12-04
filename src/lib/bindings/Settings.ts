@@ -39,4 +39,8 @@ closeToTray: boolean,
 /**
  * Start the app when the user signs in to the OS.
  */
-autostart: boolean, };
+autostart: boolean, 
+/**
+ * Check for a newer release once at launch.
+ */
+checkUpdatesOnLaunch: boolean, };

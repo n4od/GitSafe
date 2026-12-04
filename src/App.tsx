@@ -10,6 +10,7 @@ import { ThemeMenu } from "@/components/shell/ThemeMenu";
 import { TitleBar } from "@/components/shell/TitleBar";
 import { useAuthBridge } from "@/hooks/useAuthBridge";
 import { useBackupBridge } from "@/hooks/useBackupBridge";
+import { useUpdateBridge } from "@/hooks/useUpdateBridge";
 import type { SystemInfo } from "@/lib/bindings/SystemInfo";
 import { call } from "@/lib/ipc";
 import { navigate, useRoute } from "@/lib/router";
@@ -31,6 +32,7 @@ export default function App() {
 
   useAuthBridge();
   useBackupBridge();
+  useUpdateBridge();
 
   useEffect(() => {
     let cancelled = false;

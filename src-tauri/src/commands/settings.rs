@@ -28,6 +28,7 @@ pub struct SettingsView {
     pub retention_per_repo: u32,
     pub close_to_tray: bool,
     pub autostart: bool,
+    pub check_updates_on_launch: bool,
 }
 
 #[tauri::command]
@@ -52,6 +53,7 @@ pub fn settings_get(app: AppHandle, database: State<'_, Db>) -> Result<SettingsV
         retention_per_repo: settings.retention_per_repo,
         close_to_tray: settings.close_to_tray,
         autostart: settings.autostart,
+        check_updates_on_launch: settings.check_updates_on_launch,
     })
 }
 
@@ -72,6 +74,7 @@ pub fn settings_save(
         retention_per_repo: settings.retention_per_repo,
         close_to_tray: settings.close_to_tray,
         autostart: settings.autostart,
+        check_updates_on_launch: settings.check_updates_on_launch,
     };
     model.save(&database)?;
 

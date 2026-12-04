@@ -37,6 +37,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// Start the app when the user signs in to the OS.
     pub autostart: bool,
+    /// Check for a newer release once at launch.
+    pub check_updates_on_launch: bool,
 }
 
 impl Default for Settings {
@@ -52,6 +54,7 @@ impl Default for Settings {
             retention_per_repo: 10,
             close_to_tray: true,
             autostart: false,
+            check_updates_on_launch: true,
         }
     }
 }
@@ -68,6 +71,7 @@ const KEYS: &[&str] = &[
     "retention_per_repo",
     "close_to_tray",
     "autostart",
+    "check_updates_on_launch",
 ];
 
 impl Settings {
@@ -94,6 +98,10 @@ impl Settings {
             parse_u32(raw("retention_per_repo"), settings.retention_per_repo);
         settings.close_to_tray = parse_bool(raw("close_to_tray"), settings.close_to_tray);
         settings.autostart = parse_bool(raw("autostart"), settings.autostart);
+        settings.check_updates_on_launch = parse_bool(
+            raw("check_updates_on_launch"),
+            settings.check_updates_on_launch,
+        );
 
         Ok(settings)
     }
@@ -101,7 +109,7 @@ impl Settings {
     /// Clamps every field to a sane range and persists it.
     pub fn save(&self, database: &Db) -> Result<(), AppError> {
         let conn = database.connection()?;
-        let values: [String; 10] = [
+        let values: [String; 11] = [
             self.destination.clone(),
             self.schedule_enabled.to_string(),
             self.schedule_interval_hours.clamp(1, 168).to_string(),
@@ -112,6 +120,7 @@ impl Settings {
             self.retention_per_repo.clamp(1, 1000).to_string(),
             self.close_to_tray.to_string(),
             self.autostart.to_string(),
+            self.check_updates_on_launch.to_string(),
         ];
         for (key, value) in KEYS.iter().zip(values) {
             crate::db::settings::set(&conn, key, &value)?;
@@ -190,6 +199,6 @@ mod tests {
 
     #[test]
     fn the_key_list_is_stable() {
-        assert_eq!(KEYS.len(), 10);
+        assert_eq!(KEYS.len(), 11);
     }
 }

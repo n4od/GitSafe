@@ -29,8 +29,17 @@
       "csp": "default-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'"
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/n4od/GitSafe/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE1QTE0OUQ1ODNGOTc2QjIKUldTeWR2bUQxVW1oRmRteGRiSzRCeG9UNElxUjlVREF5YmJMNTVDZVBUdXV2Q2dyS1lWa25FamEK"
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis", "msi", "dmg", "app", "appimage", "deb"],
     "category": "DeveloperTool",
     "shortDescription": "Back up GitHub repositories locally",

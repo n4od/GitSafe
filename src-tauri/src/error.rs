@@ -95,6 +95,9 @@ pub enum AppError {
         source: BoxError,
     },
 
+    #[error("could not check for updates: {message}")]
+    UpdateCheck { message: String, retryable: bool },
+
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -127,6 +130,7 @@ impl AppError {
             Self::Db { .. } => "db",
             Self::Config(_) => "config",
             Self::UpdateInstall { .. } => "update_install",
+            Self::UpdateCheck { .. } => "update_check",
             Self::Internal(_) => "internal",
         }
     }
@@ -141,6 +145,10 @@ impl AppError {
                 ..
             } | Self::RateLimited { .. }
                 | Self::SecondaryRateLimited { .. }
+                | Self::UpdateCheck {
+                    retryable: true,
+                    ..
+                }
         )
     }
 
@@ -163,6 +171,14 @@ impl AppError {
     pub fn update_install(source: impl Into<BoxError>) -> Self {
         Self::UpdateInstall {
             source: source.into(),
+        }
+    }
+
+    /// Wraps a failed update check, keeping whether a retry could help.
+    pub fn update_check(error: impl std::fmt::Display, retryable: bool) -> Self {
+        Self::UpdateCheck {
+            message: error.to_string(),
+            retryable,
         }
     }
 }

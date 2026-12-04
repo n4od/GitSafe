@@ -200,8 +200,8 @@ in the binary.
 - [ ] `M9-03` End-to-end backup test
 - [ ] `M9-04` Bundle budget gate in CI
 - [x] `M9-05` Portable packaging (Windows `.zip`, macOS `.app` `.tar.gz`; the Linux AppImage is already portable)
-- [ ] `M9-06` Root `.github/workflows/desktop-release.yml`: draft release, version-less assets, `SHA256SUMS.txt`, `latest.json`
-- [ ] `M9-07` Auto-update wiring (minisign key, updater endpoint)
+- [x] `M9-06` Root `.github/workflows/desktop-release.yml`: draft release, version-less assets, `SHA256SUMS.txt`, `latest.json`
+- [x] `M9-07` Auto-update wiring (minisign key, updater endpoint)
 - [ ] `M9-08` `VERIFICATION.md` updated with what was actually proven
 
 **Exit:** `0.4.0` — unsigned installers on three OSes plus auto-update.

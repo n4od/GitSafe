@@ -21,6 +21,7 @@ pub mod scheduler;
 pub mod settings;
 pub mod state;
 pub mod tray;
+pub mod update;
 
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -49,6 +50,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(|window, event| {
             let WindowEvent::CloseRequested { api, .. } = event else {
                 return;
@@ -86,6 +88,10 @@ pub fn run() {
             commands::settings::settings_save,
             commands::system::system_info,
             commands::system::system_reveal,
+            commands::update::app_version,
+            commands::update::update_check,
+            commands::update::update_pending,
+            commands::update::update_install,
         ])
         .run(tauri::generate_context!());
 
@@ -99,6 +105,9 @@ pub fn run() {
 /// Wires the process together and shows the window.
 fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     logging::init(app.handle())?;
+
+    // Update-check state exists before anything can read it.
+    app.manage(update::LastCheck::default());
 
     // Durable local state: settings, the repository cache and backup history.
     let data_directory = app.path().app_data_dir()?;
@@ -186,6 +195,13 @@ fn bootstrap(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             Err(error) => tracing::warn!(%error, "backup retention sweep failed"),
         }
     });
+
+    // One update check at launch, off the main thread and reported by event. The
+    // window is still loading; the point is a release published while it was
+    // closed, so the result is caught up by the event or by `update_pending`.
+    if settings.check_updates_on_launch {
+        update::spawn_launch_check(app.handle().clone());
+    }
 
     Ok(())
 }

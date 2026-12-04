@@ -7,6 +7,7 @@ import { Spinner } from "@/components/primitives/Spinner";
 import type { SettingsView } from "@/lib/bindings/SettingsView";
 import { chooseFolder, getSettings, saveSettings } from "@/lib/settings-commands";
 import { toast } from "@/stores/toasts";
+import { useUpdateStore } from "@/stores/update";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
@@ -15,6 +16,19 @@ function messageOf(error: unknown): string {
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const [draft, setDraft] = useState<SettingsView | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const version = useUpdateStore((store) => store.version);
+  const phase = useUpdateStore((store) => store.phase);
+  const available = useUpdateStore((store) => store.available);
+  const updateError = useUpdateStore((store) => store.error);
+  const retryable = useUpdateStore((store) => store.retryable);
+  const check = useUpdateStore((store) => store.check);
+  const install = useUpdateStore((store) => store.install);
+  const loadVersion = useUpdateStore((store) => store.loadVersion);
+
+  useEffect(() => {
+    void loadVersion();
+  }, [loadVersion]);
 
   useEffect(() => {
     let active = true;
@@ -186,6 +200,60 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                   update("closeToTray", value);
                 }}
               />
+
+              <Toggle
+                label="Check for updates when the app starts"
+                checked={draft.checkUpdatesOnLaunch}
+                onChange={(value) => {
+                  update("checkUpdatesOnLaunch", value);
+                }}
+              />
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium text-ink-soft">Updates</div>
+                <p className="text-[12px] text-ink">
+                  Version <span className="font-mono">{version ?? "-"}</span>
+                  {phase === "installing"
+                    ? " - downloading and installing; the app will restart."
+                    : phase === "checking"
+                      ? " - checking..."
+                      : phase === "current"
+                        ? " - up to date."
+                        : phase === "available" && available
+                          ? ` - ${available.version} is available.`
+                          : null}
+                </p>
+                {updateError ? (
+                  <p role="alert" className="text-[11px] text-bad">
+                    {updateError}
+                    {retryable ? " Try again in a moment." : null}
+                  </p>
+                ) : null}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={phase === "checking"}
+                    disabled={phase === "installing"}
+                    onClick={() => {
+                      void check();
+                    }}
+                  >
+                    Check for updates
+                  </Button>
+                  {phase === "available" && available ? (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        void install();
+                      }}
+                    >
+                      Install {available.version}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
 
               <p className="text-[11px] leading-5 text-ink-muted">
                 Two backups run at a time. Scheduled runs skip repositories backed up in
