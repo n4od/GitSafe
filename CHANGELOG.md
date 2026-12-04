@@ -14,7 +14,11 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- **README banner and product shot.** A new hero banner and a real app
+  screenshot, plus a GitHub social-preview card, under `docs/images/`. The README
+  now opens with the banner and shows the dashboard under "What it looks like".
 
 ---
 

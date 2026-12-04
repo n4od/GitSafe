@@ -1,5 +1,9 @@
 # GitSafe Desktop
 
+<p align="center">
+  <img src="docs/images/banner.png" alt="GitSafe Desktop — back up GitHub repositories locally as restorable git bundles" width="100%">
+</p>
+
 <p>
   <a href="https://github.com/n4od/GitSafe/actions/workflows/desktop-ci.yml"><img alt="CI" src="https://github.com/n4od/GitSafe/actions/workflows/desktop-ci.yml/badge.svg?branch=main"></a>
   <img alt="Platforms: Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-262A33?style=flat-square">
@@ -41,6 +45,10 @@ The installers are unsigned, so the OS asks for confirmation on first launch.
 - Records a SHA-256 for every bundle and keeps per-repository history.
 - Keeps GitHub tokens only in the OS keychain. The webview never touches the
   network.
+
+### What it looks like
+
+![GitSafe dashboard showing a repository backing up with progress and the local-archive sidebar](docs/images/gitsafe-progress.png)
 
 ## Requirements
 

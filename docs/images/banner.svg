@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400"
+     role="img" aria-label="GitSafe Desktop - a local-first desktop app that backs up your GitHub repositories, with a borderless dashboard showing repositories and a local archive">
+<!--
+  BRIEF
+  Style mode: custom
+  Product:   GitSafe Desktop - a local-first desktop app that backs up your GitHub repositories as restorable git bundles, entirely on your computer
+  Audience:  developers browsing the README on GitHub, light theme, top of page
+  Evidence:  product-owned - src-tauri/icons/icon-source.svg (coral shield + knocked-out branch), src/styles/tokens.css
+             (coral #FF4D2E; light canvas #F3F5F9; ink #15161A; muted #8B90A0; line #E8EAEF; ok #12A374), TitleBar wordmark
+             "Git" ink + "Safe" accent, Sora display / Manrope body / IBM Plex Mono, real strings + status vocabulary
+  Theme:     light, because GitSafe's own light theme is the README default and the mark sits on a paper canvas
+  Palette:   canvas #F3F5F9 / surface #FFFFFF / ink #15161A / muted #8B90A0 / accent #FF4D2E; source: repo tokens
+  Metaphor:  identity left, a framed GitSafe window showing two repositories and a "Backed up" state right; protection + local archive
+  Content:   GitSafe, Back up GitHub repositories locally, octocat/Hello-World, acme/website, Backed up, Local archive, git bundle, SHA-256, OS keychain
+  Composition: split, identity left, proof right. Font: platform stack; brand font is Sora (embed src/assets/fonts/Sora.woff2 to render it exactly).
+  Variant:   A "Split" - identity + framed product window. Keep the .svg next to the rendered .png.
+-->
+<defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#FF5B3B"/><stop offset="1" stop-color="#EE3D1E"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="cut">
+    <rect width="512" height="512" fill="#FFFFFF"/>
+    <circle cx="200" cy="186" r="30" fill="#000000"/>
+    <circle cx="200" cy="346" r="30" fill="#000000"/>
+    <circle cx="312" cy="256" r="30" fill="#000000"/>
+    <path d="M200 186 V346" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+    <path d="M200 186 L312 256" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+  </mask>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.18"/>
+  </filter>
+  <style>
+    .d { font-family: Sora, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .b { font-family: Manrope, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</defs>
+
+<!-- 1. background -->
+<rect width="1280" height="400" fill="#F3F5F9"/>
+
+<!-- 2/3. identity -->
+<svg x="64" y="96" width="96" height="96" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="114" fill="url(#tile)"/>
+  <rect width="512" height="512" rx="114" fill="url(#sheen)"/>
+  <path d="M256 86 L404 148 V264 C404 350 340 406 256 434 C172 406 108 350 108 264 V148 Z" fill="#FFFFFF" mask="url(#cut)"/>
+</svg>
+
+<text x="176" y="158" class="d" font-size="72" font-weight="800" letter-spacing="-2" fill="#15161A">Git<tspan fill="#FF4D2E">Safe</tspan></text>
+<text x="178" y="196" class="d" font-size="22" font-weight="700" letter-spacing="0.2" fill="#15161A">Desktop</text>
+<text x="66" y="248" class="b" font-size="20" font-weight="500" fill="#5A5E6B">Back up GitHub repositories locally.</text>
+<text x="66" y="278" class="b" font-size="16" font-weight="400" fill="#8B90A0">A restorable git bundle on your machine. Nothing uploaded anywhere.</text>
+
+<!-- accent pills -->
+<g class="m">
+  <rect x="66" y="300" width="118" height="26" rx="13" fill="#FF4D2E" fill-opacity="0.14"/>
+  <text x="125" y="317" font-size="11" font-weight="700" letter-spacing="0.6" fill="#E83A1C" text-anchor="middle">git bundle</text>
+  <rect x="192" y="300" width="106" height="26" rx="13" fill="#12A374" fill-opacity="0.14"/>
+  <text x="245" y="317" font-size="11" font-weight="700" letter-spacing="0.6" fill="#0E8F66" text-anchor="middle">SHA-256</text>
+  <rect x="306" y="300" width="128" height="26" rx="13" fill="#15161A" fill-opacity="0.07"/>
+  <text x="370" y="317" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5A5E6B" text-anchor="middle">OS keychain</text>
+</g>
+<text x="66" y="352" class="b" font-size="13" font-weight="500" fill="#8B90A0">Tauri 2 + Rust · React 19 · Windows · macOS · Linux</text>
+
+<!-- 4. proof: framed product window -->
+<rect x="632" y="48" width="584" height="304" rx="16" fill="#FFFFFF" filter="url(#shadow)"/>
+<!-- title bar -->
+<rect x="632" y="48" width="584" height="40" rx="16" fill="#FFFFFF"/>
+<rect x="632" y="72" width="584" height="16" fill="#FFFFFF"/>
+<line x1="632" y1="88" x2="1216" y2="88" stroke="#E8EAEF" stroke-width="1"/>
+<circle cx="656" cy="68" r="5" fill="#E8EAEF"/><circle cx="674" cy="68" r="5" fill="#E8EAEF"/><circle cx="692" cy="68" r="5" fill="#E8EAEF"/>
+<g class="d"><text x="712" y="73" font-size="12" font-weight="800" letter-spacing="-0.3" fill="#15161A">Git<tspan fill="#FF4D2E">Safe</tspan></text></g>
+
+<!-- repo card 1 -->
+<rect x="652" y="104" width="544" height="80" rx="12" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="1"/>
+<rect x="668" y="120" width="48" height="48" rx="11" fill="#FF4D2E" fill-opacity="0.14"/>
+<text x="692" y="150" class="m" font-size="13" font-weight="700" fill="#E83A1C" text-anchor="middle">HE</text>
+<text x="732" y="140" class="d" font-size="15" font-weight="700" fill="#15161A">octocat/Hello-World</text>
+<text x="732" y="160" class="m" font-size="11" font-weight="500" fill="#8B90A0">main · 1.2 MB · 2h ago</text>
+<rect x="1092" y="124" width="88" height="24" rx="12" fill="#12A374" fill-opacity="0.14"/>
+<text x="1136" y="140" class="b" font-size="11" font-weight="700" fill="#0E8F66" text-anchor="middle">Backed up</text>
+
+<!-- repo card 2 -->
+<rect x="652" y="196" width="544" height="80" rx="12" fill="#FFFFFF" stroke="#E8EAEF" stroke-width="1"/>
+<rect x="668" y="212" width="48" height="48" rx="11" fill="#15161A" fill-opacity="0.07"/>
+<text x="692" y="242" class="m" font-size="13" font-weight="700" fill="#5A5E6B" text-anchor="middle">WE</text>
+<text x="732" y="232" class="d" font-size="15" font-weight="700" fill="#15161A">acme/website</text>
+<text x="732" y="252" class="m" font-size="11" font-weight="500" fill="#8B90A0">dev · 0.6 MB · 3h ago</text>
+<rect x="1092" y="216" width="88" height="24" rx="12" fill="#FF4D2E" fill-opacity="0.14"/>
+<text x="1136" y="232" class="b" font-size="11" font-weight="700" fill="#E83A1C" text-anchor="middle">Backing up</text>
+<!-- progress -->
+<rect x="732" y="262" width="150" height="5" rx="2.5" fill="#E8EAEF"/>
+<rect x="732" y="262" width="96" height="5" rx="2.5" fill="#FF4D2E"/>
+
+<!-- local archive strip -->
+<rect x="652" y="292" width="544" height="44" rx="12" fill="#15161A" fill-opacity="0.04"/>
+<text x="668" y="312" class="d" font-size="11" font-weight="700" letter-spacing="0.4" fill="#8B90A0">LOCAL ARCHIVE</text>
+<text x="668" y="328" class="m" font-size="11" font-weight="500" fill="#5A5E6B">~/Downloads/GitSafe</text>
+<text x="1184" y="322" class="d" font-size="16" font-weight="800" fill="#15161A" text-anchor="end">42</text>
+</svg>

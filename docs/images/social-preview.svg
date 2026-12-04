@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640"
+     role="img" aria-label="GitSafe Desktop - a local-first desktop app that backs up your GitHub repositories as restorable git bundles, entirely on your computer">
+<!--
+  BRIEF
+  Style mode: custom
+  Product:   GitSafe Desktop - a local-first desktop app that backs up your GitHub repositories as restorable git bundles, entirely on your computer
+  Audience:  developers seeing the GitHub repository social preview card (seen about 500px wide), light theme
+  Evidence:  product-owned - src-tauri/icons/icon-source.svg (coral shield + knocked-out three-commit branch; tile gradient #FF5B3B-#EE3D1E;
+             canvas #F3F5F9 from src/styles/tokens.css; coral #FF4D2E; ink #15161A; muted #8B90A0; ok #12A374), TitleBar wordmark "Git" ink + "Safe" coral,
+             Sora display / Manrope body / IBM Plex Mono, real vocabulary (git bundle, SHA-256, OS keychain, Tauri 2 + Rust, React 19, Windows/macOS/Linux)
+  Theme:     light, because GitSafe's own light identity and GitHub social previews render on a neutral card
+  Palette:   canvas #F3F5F9 / surface #FFFFFF / ink #15161A / muted #8B90A0 / accent #FF4D2E / ok #12A374; source: repo tokens
+  Metaphor:  centered identity lockup + one strong claim + real mark; protection + local-first; no hand-drawn app panel (see note)
+  Content:   GitSafe, Back up GitHub repositories locally, restorable git bundle, nothing uploaded anywhere, SHA-256, OS keychain, Tauri 2 + Rust, React 19, Windows macOS Linux
+  Composition: GitHub social preview, 1280x640, centered stacked. Small rendering: fewer, larger elements. Font: platform stack; brand font is Sora (embed src/assets/fonts/Sora.woff2 to render exactly).
+
+  NOTE on "product image": this skill draws faithful SVG mocks, not live captures, and a social card reads best as identity + claim.
+  A product-led variant can embed a real rendered app screenshot (e.g. docs/gitsafe-progress.png) as a base64 data-URI image instead of the pills below.
+-->
+<defs>
+  <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#FF5B3B"/><stop offset="1" stop-color="#EE3D1E"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="cut">
+    <rect width="512" height="512" fill="#FFFFFF"/>
+    <circle cx="200" cy="186" r="30" fill="#000000"/>
+    <circle cx="200" cy="346" r="30" fill="#000000"/>
+    <circle cx="312" cy="256" r="30" fill="#000000"/>
+    <path d="M200 186 V346" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+    <path d="M200 186 L312 256" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+  </mask>
+  <!-- subtle warm wash, no glows on light -->
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F7F8FB"/><stop offset="1" stop-color="#F3F5F9"/>
+  </linearGradient>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1" fill="#E3E6EE"/>
+  </pattern>
+  <style>
+    .d { font-family: Sora, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .b { font-family: Manrope, ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</defs>
+
+<!-- 1. background -->
+<rect width="1280" height="640" fill="url(#paper)"/>
+<rect width="1280" height="640" fill="url(#dots)" opacity="0.35"/>
+
+<!-- 2/3. identity, centered -->
+<svg x="560" y="64" width="160" height="160" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="114" fill="url(#tile)"/>
+  <rect width="512" height="512" rx="114" fill="url(#sheen)"/>
+  <path d="M256 86 L404 148 V264 C404 350 340 406 256 434 C172 406 108 350 108 264 V148 Z" fill="#FFFFFF" mask="url(#cut)"/>
+</svg>
+
+<text x="640" y="332" class="d" font-size="100" font-weight="800" letter-spacing="-3" fill="#15161A" text-anchor="middle">Git<tspan fill="#FF4D2E">Safe</tspan></text>
+<text x="640" y="384" class="d" font-size="34" font-weight="700" letter-spacing="-0.5" fill="#15161A" text-anchor="middle">Back up GitHub repositories locally.</text>
+<text x="640" y="426" class="b" font-size="22" font-weight="500" fill="#5A5E6B" text-anchor="middle">A restorable git bundle on your machine. Nothing uploaded anywhere.</text>
+
+<!-- 4. accents: real facts, tinted pills, semantic colour used sparingly -->
+<g class="m" font-size="14" font-weight="700" letter-spacing="0.6" text-anchor="middle">
+  <rect x="352" y="462" width="150" height="34" rx="17" fill="#FF4D2E" fill-opacity="0.14"/>
+  <text x="427" y="484" fill="#E83A1C">git bundle</text>
+  <rect x="516" y="462" width="132" height="34" rx="17" fill="#12A374" fill-opacity="0.14"/>
+  <text x="582" y="484" fill="#0E8F66">SHA-256</text>
+  <rect x="662" y="462" width="162" height="34" rx="17" fill="#15161A" fill-opacity="0.07"/>
+  <text x="743" y="484" fill="#5A5E6B">OS keychain</text>
+  <rect x="838" y="462" width="170" height="34" rx="17" fill="#15161A" fill-opacity="0.07"/>
+  <text x="923" y="484" fill="#5A5E6B">Tauri 2 + Rust</text>
+</g>
+
+<!-- footer line -->
+<text x="640" y="560" class="b" font-size="16" font-weight="500" fill="#8B90A0" text-anchor="middle">React 19 · Tauri 2 + Rust · Windows · macOS · Linux · local-first, nothing leaves your machine</text>
+</svg>
