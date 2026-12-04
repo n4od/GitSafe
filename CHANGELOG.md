@@ -14,6 +14,12 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
 
 ## [Unreleased]
 
+_Nothing yet._
+
+---
+
+## [0.2.10] — 2026-12-04
+
 ### Added
 
 - **Update download progress.** Settings now shows a determinate progress bar

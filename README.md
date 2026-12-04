@@ -16,7 +16,7 @@ in with GitHub, clones each repository as a mirror, and writes a complete,
 restorable `git bundle` to a folder on your machine — entirely on your computer.
 Tauri 2 + Rust core, React 19 frontend.
 
-> **Status: 0.2.9.** Sign in with GitHub, browse your repositories, back them up
+> **Status: 0.2.10.** Sign in with GitHub, browse your repositories, back them up
 > to a local folder, and review the history and live progress. Native tray,
 > notifications, scheduled backups and in-app auto-update are in. Google Drive is
 > still ahead — see [`ROADMAP.md`](./docs/ROADMAP.md).
