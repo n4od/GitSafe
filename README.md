@@ -1,7 +1,7 @@
 # GitSafe Desktop
 
 <p align="center">
-  <img src="docs/images/banner.png" alt="GitSafe Desktop — back up GitHub repositories locally as restorable git bundles" width="100%">
+  <img src="docs/images/gitsafe-banner.png" alt="GitSafe Desktop - back up GitHub repositories locally as restorable git bundles" width="100%">
 </p>
 
 <p>
@@ -19,7 +19,7 @@ Tauri 2 + Rust core, React 19 frontend.
 > **Status: 0.2.7.** Sign in with GitHub, browse your repositories, back them up
 > to a local folder, and review the history and live progress. Native tray,
 > notifications and scheduled backups are in. Google Drive and auto-update are
-> still ahead — see [`ROADMAP.md`](./ROADMAP.md).
+> still ahead — see [`ROADMAP.md`](./docs/ROADMAP.md).
 
 ## Download
 
@@ -86,6 +86,7 @@ On Windows, if `npm` is blocked by the PowerShell execution policy, use
 | `npm run test`        | Vitest                                                  |
 | `npm run format`      | Prettier                                                |
 | `npm run bindings`    | Regenerate `src/lib/bindings/*.ts` from Rust (ts-rs)    |
+| `npm run icon`        | Regenerate `src-tauri/icons/*` from `icon-source.svg`   |
 
 Rust side:
 
@@ -103,11 +104,12 @@ src/lib/ipc.ts          the only bridge to Rust
 src/lib/bindings/       ts-rs-generated types (never edit by hand)
 src-tauri/              Rust core (commands, auth, backup, github, db, native)
 src-tauri/migrations/   SQLite migrations (append-only)
-ARCHITECTURE.md         decisions, threat model, module map
-ROADMAP.md              milestones and task IDs
+docs/ARCHITECTURE.md    decisions, threat model, module map
+docs/ROADMAP.md         milestones and task IDs
+docs/VERIFICATION.md    what is proven, and what is not
+docs/RELEASING.md       how a tag becomes installers
+docs/images/            README banner, product shot, social-preview assets
 CHANGELOG.md            what shipped
-VERIFICATION.md         what is proven, and what is not
-RELEASING.md            how a tag becomes installers
 PLAN.md                 the working plan (gitignored)
 ```
 

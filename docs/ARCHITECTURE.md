@@ -7,7 +7,7 @@ what it learns in a local SQLite file.
 
 This document records **why** the system is shaped the way it is. Task-level
 planning lives in [ROADMAP.md](./ROADMAP.md); user-visible changes live in
-[CHANGELOG.md](./CHANGELOG.md).
+[CHANGELOG.md](../CHANGELOG.md).
 
 ---
 

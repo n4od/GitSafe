@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 **Scope:** this file records what has actually shipped or landed on the desktop
-branch. Forward-looking work lives in [ROADMAP.md](./ROADMAP.md) — do not
+branch. Forward-looking work lives in [ROADMAP.md](./docs/ROADMAP.md) — do not
 duplicate it here. Every entry should be traceable to a roadmap task ID
 (`M0-02`, etc.) where one exists.
 

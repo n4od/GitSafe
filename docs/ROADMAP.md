@@ -6,7 +6,7 @@ Milestone plan for the local-first GitHub repository backup app
 **How this works**
 
 - This file is the single source of truth for _planned_ work. Shipped work is
-  recorded in [CHANGELOG.md](./CHANGELOG.md).
+  recorded in [CHANGELOG.md](../CHANGELOG.md).
 - Tasks carry stable IDs (`M4-03`). Reference them in commits, PR titles, and
   changelog entries so progress is traceable in both directions.
 - A milestone is done only when its **Exit criteria** are met — not when its

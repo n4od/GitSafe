@@ -83,10 +83,10 @@ it. Never edit the generated bindings by hand.
 - Never log or display tokens, secrets or OAuth codes. Never commit `.env` or a
   client secret.
 - Update `README.md` when you add configuration.
-- Read `ARCHITECTURE.md` (decisions) and `VERIFICATION.md` (what is proven)
+- Read `docs/ARCHITECTURE.md` (decisions) and `docs/VERIFICATION.md` (what is proven)
   before changing behavior.
 
 ## Releasing
 
 `v*` tags are built by `.github/workflows/desktop-release.yml` into a
-**draft** release. See `RELEASING.md`. Releases are unsigned.
+**draft** release. See `docs/RELEASING.md`. Releases are unsigned.

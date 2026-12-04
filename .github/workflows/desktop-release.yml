@@ -4,7 +4,7 @@ name: Desktop Release
 # published until a human reads the notes and checks the artifacts. A desktop
 # release that ships itself is a release nobody reviewed.
 #
-# The pipeline is built out across milestone M9 (see ROADMAP.md).
+# The pipeline is built out across milestone M9 (see docs/ROADMAP.md).
 # It currently produces installers and checksums; the updater manifest
 # (`latest.json`) and its signing key land in M9-07.
 on:
