@@ -18,6 +18,14 @@ _Nothing yet._
 
 ---
 
+## [0.2.9] — 2026-12-04
+
+### Changed
+
+- **Maintenance release.** No user-facing changes. Cut to verify in-app
+  auto-update: `0.2.8` was the first release carrying the updater, and an
+  installed copy of it should offer and install this one.
+
 ## [0.2.8] — 2026-12-04
 
 ### Added
