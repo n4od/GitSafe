@@ -18,6 +18,21 @@ _Nothing yet._
 
 ---
 
+## [0.2.7] — 2026-12-04
+
+### Changed
+
+- **Borderless surfaces in both themes.** Depth now comes from surface tone
+  rather than 1px outlines — a lighter card in dark, a soft shadow in light. The
+  card, sidebar, chip, input, button and divider borders are gone in light and
+  dark alike; only the window frame and overlays keep edges. The dark palette
+  was lifted so cards read clearly above the canvas.
+- **Two-column repository grid.** The dashboard switches to two columns at
+  1024px instead of 1280px, so it is two-up in the default 1180px window and
+  still one-up on narrow windows.
+
+---
+
 ## [0.2.6] — 2026-12-03
 
 ### Added
