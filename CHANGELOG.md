@@ -20,6 +20,13 @@ duplicate it here. Every entry should be traceable to a roadmap task ID
   screenshot, plus a GitHub social-preview card, under `docs/images/`. The README
   now opens with the banner and shows the dashboard under "What it looks like".
 
+### Removed
+
+- **Stale pre-redesign icon assets.** Deleted `src-tauri/app-icon.png` and the
+  `scripts/generate-app-icon.ps1` generator that produced it — the old blue
+  two-commit mark. The icon set is generated from
+  `src-tauri/icons/icon-source.svg`.
+
 ---
 
 ## [0.2.7] — 2026-12-04
