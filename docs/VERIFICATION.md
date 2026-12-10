@@ -17,14 +17,14 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 | Claim                                             | Status | Evidence                                                                                                                |
 | ------------------------------------------------- | :----: | ----------------------------------------------------------------------------------------------------------------------- |
 | A Tauri window opens with the foundation shell    |   ✅   | Built and launched; the user confirmed the window and sign-in work                                                      |
-| `cargo test` passes on the Rust core              |   ✅   | `test result: ok. 64 passed; 0 failed`                                                                                  |
+| `cargo test` passes on the Rust core              |   ✅   | `test result: ok. 65 passed; 0 failed`                                                                                  |
 | `cargo clippy -D warnings` is clean               |   ✅   | `Finished` with no warnings (`--all-targets`)                                                                           |
 | `npm run typecheck` / `lint` / `test` pass        |   ✅   | tsc clean; ESLint 0 warnings; Vitest 28 passed (10 files)                                                               |
 | The IPC bridge returns build metadata             |   🟡   | `system_info` unit-tested through a mocked `invoke`; the launched binary logged no bridge error                         |
 | Logs redact GitHub/OAuth token shapes             |   ✅   | 3 redaction unit tests pass                                                                                             |
 | Backup status vocabulary is complete              |   ✅   | Every status has a label/tone; mapping and `worstOf` tests pass                                                         |
 | The dev gallery renders every primitive           |   🟡   | `/kitchen-sink` route and component tests pass; not seen in a rendered window                                           |
-| Frontend build and bundle budget                  |   ✅   | 95.9 kB gzipped main JS (+3.2 kB lazy window chunk), under the 300 kB budget                                            |
+| Frontend build and bundle budget                  |   ✅   | 96.2 kB gzipped main JS (+3.2 kB lazy window chunk), under the 300 kB budget                                            |
 | Light and dark themes are consistent              |   ✅   | Both themes rendered to static screenshots and switched in the running app (user-confirmed); `resolveTheme` unit-tested |
 | GitHub device flow works with no client secret    |   ✅   | Device-code and pending-poll smoke-tested against the real OAuth App; the user confirmed sign-in works in the app       |
 | Tokens are kept only in the OS keychain           |   🟡   | Keychain probe and session-only fallback are wired; not inspected in Credential Manager                                 |
@@ -38,9 +38,9 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 | A live private-repository backup                  |   🟡   | Not yet run from the running app; the git mechanics are covered locally                                                 |
 | CI is green on Windows, macOS and Linux           |   ✅   | Desktop CI run 47125182132: frontend, Ubuntu, Windows, macOS (Intel pool) and the dependency audit all green            |
 | The release pipeline produces all installers      |   ✅   | Desktop Release run 47334688290 built Windows, Linux and both macOS targets; `Verify the draft` passed                  |
-| The published builds run on real machines         |   🟡   | User confirmed the Linux `.deb` and the Windows portable `.zip` work; macOS and the Windows installer are untested      |
+| The published builds run on real machines         |   🟡   | User confirmed the Linux `.deb`, the Windows portable `.zip` and the Windows installer; macOS builds are untested       |
 | Update payloads are signed, `latest.json` emitted |   ✅   | Release run 47334688290 signed all four platforms and uploaded a merged `latest.json`; the live endpoint returns it     |
-| An installed build updates itself                 |   ⬜   | Needs one updater release installed by hand, then a patch release to prove the swap                                     |
+| An installed build updates itself                 |   ✅   | Maintainer installed `0.2.10` by hand; it showed download progress and replaced itself with `0.2.11` (user-confirmed)   |
 | Settings persist across restarts                  |   ✅   | Settings round-trip test; the panel is wired but not visually confirmed                                                 |
 | Notifications respect quiet hours                 |   ✅   | Quiet-hours window unit-tested, including the midnight wrap                                                             |
 | The scheduler decides when a run is due           |   ✅   | `is_due` tests cover launch, interval and all-off                                                                       |
@@ -48,11 +48,11 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 
 ### Detail
 
-- `cargo test --all-targets` ran 64 tests: the checked-in bindings' export tests,
+- `cargo test --all-targets` ran 65 tests: the checked-in bindings' export tests,
   six database tests, the GitHub client tests, two backup integration tests that
   create a real repository and bundle it, and the settings / quiet-hours /
   scheduler / update tests.
-- `npm run test` ran 28 tests across 10 files; `npm run build` produced 95.9 kB
+- `npm run test` ran 28 tests across 10 files; `npm run build` produced 96.2 kB
   gzipped JS plus a 3.2 kB lazy chunk for the window-theme bridge.
 - The device flow was smoke-tested directly against the real OAuth App client
   id: `POST https://github.com/login/device/code` returned a `user_code`,
@@ -71,16 +71,15 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
   passed. `desktop-v0.1.0` is published with the six installers, three portable
   archives and `SHA256SUMS.txt`; the Windows installer's hash was re-checked
   after publishing.
-- The maintainer ran the published Linux `.deb` and Windows portable `.zip`
-  successfully; the Windows installer/MSI and the macOS builds have not been run
-  from the release.
-- The auto-updater is wired end to end. Desktop Release run 47334688290 (tag
-  `v0.2.8`) signed each platform's update payload and merged the four fragments
-  into `latest.json`; the live endpoint
+- The maintainer ran the published Linux `.deb`, the Windows portable `.zip` and
+  the Windows installer successfully; the macOS builds and the MSI have not been
+  run from the release.
+- The auto-updater is proven end to end. Each release from `v0.2.8` signs its
+  platform payloads and publishes a merged `latest.json`; the live endpoint
   `https://github.com/n4od/GitSafe/releases/latest/download/latest.json` returns
-  the manifest with tag-pinned URLs and one signature per platform. `v0.2.8` is
-  the first release carrying the updater, so it must be installed by hand; the
-  swap itself is still unproven.
+  the manifest with tag-pinned URLs and one signature per platform. The maintainer
+  installed `0.2.10` by hand and it self-updated to `0.2.11`, showing a download
+  progress bar before the installer took over.
 - M7 wires the tray, notifications with quiet hours, autostart, single-instance,
   window-state restore, close-to-tray, the in-app scheduler and the Settings
   panel.
@@ -100,12 +99,9 @@ Measured on **2026-12-03**: Windows 11, Rust 1.95.0, Node 24.20.0, git 2.45.1.
 - **Interactive browser approval is not automated.** The device-code request and
   the pending poll are smoke-tested, but nothing in the repo completes GitHub's
   approval page.
-- **Only two of the published artifacts have been run.** The maintainer confirmed
-  the Linux `.deb` and the Windows portable `.zip` work; the Windows installer/MSI
-  and the macOS builds have not been run from the release.
-- **The self-update has not been observed.** `v0.2.8` is the first release with
-  the updater and must be installed by hand; a later patch is what will prove an
-  installed copy replaces itself.
+- **Only three of the published artifacts have been run.** The maintainer
+  confirmed the Linux `.deb`, the Windows portable `.zip` and the Windows
+  installer work; the macOS builds and the MSI have not been run from the release.
 
 ## How to verify locally
 
