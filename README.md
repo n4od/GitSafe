@@ -16,6 +16,9 @@ in with GitHub, clones each repository as a mirror, and writes a complete,
 restorable `git bundle` to a folder on your machine — entirely on your computer.
 Tauri 2 + Rust core, React 19 frontend.
 
+A desktop reimplementation of [GitSafe](https://github.com/b-isry/GitSafe) (the
+original Go web app) — see [Credits](#credits).
+
 > **Status: 0.2.11.** Sign in with GitHub, browse your repositories, back them up
 > to a local folder, and review the history and live progress. Native tray,
 > notifications, scheduled backups and in-app auto-update are in. Google Drive is
@@ -150,7 +153,15 @@ reads and clones.
 - Every log line and error message passes through a redaction layer.
 - The Tauri capability set is minimal: no `shell`, `fs`, or `http` permissions.
 
+## Credits
+
+GitSafe Desktop is a fork of [b-isry/GitSafe](https://github.com/b-isry/GitSafe),
+the original GitSafe — a Go web app that backs repositories up as `git bundle`s
+to Google Drive or a local download. This fork keeps the same idea for the
+desktop: GitHub sign-in and restorable `git bundle` backups, on your own
+machine. The upstream Go implementation is not bundled here; the upstream MIT
+copyright, held by Bisrat Teshome, is retained in [`LICENSE`](./LICENSE).
+
 ## License
 
-MIT — see [`LICENSE`](./LICENSE). Part of the broader
-[GitSafe](https://github.com/n4od/GitSafe) project.
+MIT — see [`LICENSE`](./LICENSE).
